@@ -22,3 +22,5 @@ ZENVIA_API_TOKEN
 SMS_FROM
 CRON_SECRET
 APP_URL
+
+<!-- deploy env -->
