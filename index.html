@@ -766,7 +766,7 @@ input[type="date"]{color-scheme:dark}
           </div>
           <span class="badge b-cancelada" id="mpStatusBadge"><i></i>Desconectado</span>
         </div>
-        <p class="field-hint" id="mpContaInfo" style="margin-top:14px">Nenhuma conta conectada ainda. Ao conectar, na versão real abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.</p>
+        <p class="field-hint" id="mpContaInfo" style="margin-top:14px">Nenhuma conta conectada ainda. Ao conectar, abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.</p>
         <div class="mp-actions">
           <button type="button" class="btn btn-mp btn-auto" id="mpConnectBtn">Conectar Mercado Pago</button>
           <button type="button" class="btn btn-ghost btn-auto hidden" id="mpDisconnectBtn">Desconectar</button>
@@ -969,7 +969,24 @@ cobrancas.forEach(function(c){
 });
 persistChargesSoon();
 function persistChargesSoon(){save(K.cobrancas,cobrancas)}
-function persistCharges(){save(K.cobrancas,cobrancas)}
+function persistCharges(){save(K.cobrancas,cobrancas);syncCobrancasNuvem()}
+function uuidValido(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||"")}
+function syncCobrancasNuvem(){
+  if(!supa||!usuarioId)return;
+  cobrancas.filter(function(c){return !c.exemplo}).forEach(function(c){
+    if(!uuidValido(c.id))c.id=(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(ch){var r=Math.random()*16|0;return (ch==="x"?r:(r&3|8)).toString(16)}));
+    supa.from("cobrancas").upsert({id:c.id,empresa_id:usuarioId,cliente_nome:c.nome,cliente_celular:c.telefone,cliente_email:c.email,descricao:c.descricao,valor_centavos:Math.round(c.valor*100),vencimento:c.vencimento,status:c.status,canais:c.canais,link_pagamento:c.mpLink||c.linkPagamento||null,pago_em:c.pagaEm?new Date(c.pagaEm+"T12:00:00").toISOString():null}).then(function(){});
+  });
+  save(K.cobrancas,cobrancas);
+}
+function carregarCobrancasNuvem(){
+  if(!supa||!usuarioId)return;
+  supa.from("cobrancas").select("*").eq("empresa_id",usuarioId).order("criado_em",{ascending:false}).then(function(r){
+    if(r.error||!r.data||!r.data.length)return;
+    cobrancas=r.data.map(function(x){return{id:x.id,nome:x.cliente_nome,telefone:x.cliente_celular||"",email:x.cliente_email||"",documento:"",descricao:x.descricao||"",valor:x.valor_centavos/100,vencimento:x.vencimento,pix:"",linkPagamento:"",mpLink:x.link_pagamento||null,mpStatus:x.status==="paga"?"pago":(x.link_pagamento?"aguardando":null),canais:x.canais||{email:true,sms:true},lembretes:{antes:3,dia:true,depois:1},status:x.status,pagaEm:x.pago_em?x.pago_em.slice(0,10):null,criadoEm:(x.criado_em||todayISO()).slice(0,10)}});
+    save(K.cobrancas,cobrancas);renderAll();
+  });
+}
 
 /* ---------- regras automáticas (régua SMS/e-mail) ---------- */
 var REGRAS_PADRAO={email:true,sms:true,inicio:"08:00",fim:"20:00",dias:[1,2,3,4,5,6],pularFeriados:true,antes:[3,1],noDia:true,frequencia:"normal",limiteDias:60};
@@ -1346,7 +1363,7 @@ function enterApp(){
   renderPixBox();
   if(!pixEmpresaNumero())toast("Cadastre o celular da empresa: ele é a chave Pix que vai nas mensagens.");
   $("#painelTitle").textContent="Olá, "+firstName(conta.responsavel)+"!";
-  renderAll();showView("painel");
+  renderAll();showView("painel");carregarCobrancasNuvem();verificarMPConectado();
   window.scrollTo(0,0);
 }
 function exitApp(){
@@ -1477,7 +1494,7 @@ function chargeCard(c,compact){
   h+='<div class="charge-meta">'+channelPills(c)+"</div>";
   var sp=statusPagamento(c);
   if(sp){
-    h+='<div class="pay-box"><div class="pay-top"><span class="pay-title">Link de pagamento Mercado Pago (exemplo simulado)</span>'
+    h+='<div class="pay-box"><div class="pay-top"><span class="pay-title">Link de pagamento Mercado Pago</span>'
       +(sp==="pago"
         ?'<span class="badge b-paga"><i></i>Pago'+(open?" · aguardando baixa manual":"")+"</span>"
         :'<span class="badge b-hoje"><i></i>Aguardando pagamento</span>')
@@ -1704,14 +1721,14 @@ function renderIntegracoes(){
   var mp=integracaoMP;
   var badgeEl=$("#mpStatusBadge");
   badgeEl.className="badge "+(mp.conectado?"b-paga":"b-cancelada");
-  badgeEl.innerHTML="<i></i>"+(mp.conectado?"Conectado (simulado)":"Desconectado");
+  badgeEl.innerHTML="<i></i>"+(mp.conectado?"Conectado":"Desconectado");
   $("#mpConnectBtn").classList.toggle("hidden",mp.conectado);
   $("#mpDisconnectBtn").classList.toggle("hidden",!mp.conectado);
   $("#mpContaInfo").innerHTML=mp.conectado
     ?"Conta conectada (simulada): <b style=\"color:var(--text)\">"+esc(empresaNome())+"</b>"
       +(mp.conectadoEm?" · conectada em "+fmtDate(mp.conectadoEm):"")
       +". O dinheiro das cobranças cai direto nessa conta do Mercado Pago. Em produção, a autorização é pelo login oficial do Mercado Pago (OAuth) e os tokens ficam só no servidor."
-    :"Nenhuma conta conectada ainda. Ao conectar, na versão real abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.";
+    :"Nenhuma conta conectada ainda. Ao conectar, abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.";
   $("#mpPix").checked=!!mp.pix;
   $("#mpBoleto").checked=!!mp.boleto;
   $("#mpCartao").checked=!!mp.cartao;
@@ -1724,7 +1741,7 @@ function renderIntegracoes(){
   var banner=$("#mpBanner");
   if(banner){
     banner.innerHTML=mp.conectado
-      ?"<div><b>Mercado Pago conectado (simulado)</b> · "+esc(metodosMPTexto())+". Gere o link em cada cobrança e o cliente paga direto na conta da "+esc(empresaNome())+".</div>"
+      ?"<div><b>Mercado Pago conectado</b> · "+esc(metodosMPTexto())+". Gere o link em cada cobrança e o cliente paga direto na conta da "+esc(empresaNome())+".</div>"
         +'<button type="button" class="btn btn-ghost btn-sm" data-goto="integracoes">Ver integração</button>'
       :"<div><b>Receba direto pelo Mercado Pago:</b> conecte a conta da sua empresa e o cliente paga por Pix, boleto ou cartão pelo link que a Sofy manda junto da chave Pix.</div>"
         +'<button type="button" class="btn btn-mp btn-sm" data-goto="integracoes">Conectar Mercado Pago</button>';
@@ -1732,7 +1749,7 @@ function renderIntegracoes(){
   var hint=$("#mpFormHint");
   if(hint){
     hint.innerHTML=mp.conectado
-      ?"<b style=\"color:#7ccfff\">Mercado Pago conectado (simulado):</b> depois de salvar, toque em <b style=\"color:var(--text)\">Gerar link de pagamento</b> na cobrança. O cliente paga por "+esc(metodosMPTexto())+" e o link entra sozinho na mensagem da Sofy, junto da chave Pix celular."
+      ?"<b style=\"color:#7ccfff\">Mercado Pago conectado:</b> depois de salvar, toque em <b style=\"color:var(--text)\">Gerar link de pagamento</b> na cobrança. O cliente paga por "+esc(metodosMPTexto())+" e o link entra sozinho na mensagem da Sofy, junto da chave Pix celular."
       :"Com o <b style=\"color:#7ccfff\">Mercado Pago conectado</b> em Integrações, depois de salvar é só tocar em <b style=\"color:var(--text)\">Gerar link de pagamento</b> na cobrança: o cliente paga direto por Pix, boleto ou cartão, e o link entra sozinho na mensagem da Sofy.";
   }
 }
@@ -1985,13 +2002,15 @@ document.addEventListener("click",function(e){
     toast("Conecte a conta Mercado Pago da "+empresaNome()+" para gerar links de Pix, boleto e cartão.");
   }
   else if(act==="gerar-link"){
-    if(!integracaoMP.conectado){showView("integracoes");toast("Primeiro conecte o Mercado Pago em Integrações.");return}
-    if(!metodosMP().length){showView("integracoes");toast("Ligue pelo menos uma forma de pagamento: Pix, boleto ou cartão.");return}
-    var codigo=Math.random().toString(36).slice(2,10).toUpperCase();
-    c.mpLink="https://pagamento.cobrefy.exemplo/p/"+codigo;
-    c.mpStatus="aguardando";c.mpGeradoEm=todayISO();c.mpMetodos=metodosMPTexto();
-    persistCharges();renderAll();
-    toast("Link de pagamento criado (exemplo simulado): "+metodosMPTexto()+". Ele já entra na mensagem da Sofy, junto da chave Pix celular.");
+    if(!integracaoMP.conectado){showView("integracoes");toast("Conecte o Mercado Pago da "+empresaNome()+" primeiro.");return}
+    persistCharges();
+    toast("Gerando link de pagamento no Mercado Pago...");
+    setTimeout(function(){
+      fetch("/api/mp-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cobranca_id:c.id})})
+        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"falha");return j})})
+        .then(function(j){c.mpLink=j.link;c.mpStatus="aguardando";c.mpMetodos=metodosMPTexto();persistCharges();renderAll();toast("Link real criado! Ele já entra na mensagem da Sofy.")})
+        .catch(function(){toast("Não consegui gerar o link. Confira se o Mercado Pago está conectado e tente de novo.")});
+    },600);
   }
   else if(act==="copiar-link"){
     var done=function(){toast("Link de pagamento copiado. É um link de exemplo da simulação.")};
@@ -2037,16 +2056,17 @@ document.addEventListener("click",function(e){
   }
 });
 
+function verificarMPConectado(){
+  if(new URLSearchParams(location.search).get("mp")==="conectado"){
+    integracaoMP.conectado=true;integracaoMP.conectadoEm=todayISO();persistMP();renderAll();
+    toast("Mercado Pago conectado de verdade para a "+empresaNome()+"!");
+    history.replaceState(null,"",location.pathname);
+  }
+}
 /* ---------- controles de Integrações ---------- */
 $("#mpConnectBtn").addEventListener("click",function(){
-  confirmModal("Conectar Mercado Pago?",
-    "Na versão real, abre o login oficial do Mercado Pago para a "+empresaNome()+" autorizar a própria conta (OAuth) — o Cobrefy nunca pede senha de banco. Aqui a conexão é simulada para testar o fluxo, sem mover dinheiro.",
-    "Conectar (simulado)",function(){
-      integracaoMP.conectado=true;integracaoMP.conectadoEm=todayISO();
-      persistMP();renderAll();
-      toast("Mercado Pago conectado (simulado) para a "+empresaNome()+". Agora gere o link em uma cobrança.");
-    });
-  $("#modalConfirm").className="btn btn-mp";
+  if(!usuarioId){toast("Entre na sua conta para conectar o Mercado Pago.");return}
+  location.href="/api/mp-oauth-start?empresa_id="+encodeURIComponent(usuarioId);
 });
 $("#mpDisconnectBtn").addEventListener("click",function(){
   confirmModal("Desconectar Mercado Pago?",
