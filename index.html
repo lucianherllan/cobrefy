@@ -1,890 +1,2061 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<!-- ============================= SEO / META ============================= -->
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Cobre fy — Pare de perder tempo cobrando</title>
-<meta name="description" content="Cobre fy ajuda autônomos e freelancers a organizar quem deve, acompanhar recebimentos e deixar a cobrança mais simples.">
-<meta name="theme-color" content="#080C0A">
-
-<meta property="og:title" content="Cobre fy — Pare de perder tempo cobrando">
-<meta property="og:description" content="Organize quem deve, acompanhe seus recebimentos e deixe a cobrança muito mais simples.">
-<meta property="og:type" content="website">
-
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080C0A'/%3E%3Cpath d='M20 32c0-8 6-13 13-13 4 0 7 1.6 9.3 4.4l-4 3.4C36.8 24.7 35 24 32.6 24 27.7 24 24 27.7 24 32s3.7 8 8.6 8c2.6 0 4.6-.9 6-2.6l4 3.3C40.2 43.5 36.8 45 33 45c-7.2 0-13-5.5-13-13z' fill='%232ECC71'/%3E%3C/svg%3E">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Cobrefy — Cobrança automática</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* =========================================================================
-   TOKENS
-   ========================================================================= */
 :root{
-  --bg:#080C0A;
-  --bg-2:#0D120F;
-  --card:#121914;
-  --card-2:#161E19;
-  --green:#2ECC71;
-  --green-light:#67E8A0;
-  --white:#FFFFFF;
-  --gray:#A5ADA8;
-  --gray-dark:#68716B;
-  --border:rgba(255,255,255,0.07);
-  --font-display:'Sora', sans-serif;
-  --font-body:'Manrope', sans-serif;
-  --ease:cubic-bezier(.16,.8,.3,1);
+  --bg:#141414; --bg2:#1b1b1b; --panel:#202020; --panel2:#262626; --line:#333;
+  --text:#f5f5f2; --muted:#a8a8a2; --faint:#7c7c76;
+  --green:#2fd48f; --green2:#1db978; --green-dark:#0d2b1e; --green-soft:rgba(47,212,143,.13);
+  --red:#ff6b5e; --red-soft:rgba(255,107,94,.13);
+  --amber:#ffb84d; --amber-soft:rgba(255,184,77,.13);
+  --blue:#5eb2ff; --blue-soft:rgba(94,178,255,.13);
+  --radius:18px; --shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:44px}
+input,select,textarea{min-height:48px}
+a{color:var(--green)}
+::selection{background:var(--green);color:#08130d}
+.hidden{display:none!important}
+.logo{font-family:"Lora",serif;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1}
+.logo .fy{color:var(--green)}
+.logo small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+/* ---------- AUTH ---------- */
+.auth-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:36px 20px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:radial-gradient(520px 340px at 50% -60px,rgba(47,212,143,.14),transparent 65%),var(--bg)}
+.auth-card{width:100%;max-width:440px;background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:36px 30px 28px;box-shadow:var(--shadow)}
+.auth-head{text-align:center;margin-bottom:28px}
+.auth-head .logo{font-size:2.7rem}
+.auth-head p{color:var(--muted);margin:12px 0 0;font-size:1rem}
+.auth-card h2{font-size:1.35rem;letter-spacing:-.01em;text-align:center;margin:0 0 18px}
+.auth-card .field>input,.auth-card .input-wrap input{background:var(--panel)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:24px}
+.tabs button{border:0;background:transparent;color:var(--muted);font-weight:800;border-radius:10px;padding:12px;transition:.2s}
+.tabs button.active{background:var(--green);color:#08130d}
+.field{margin-bottom:15px}
+.field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:7px}
+.field label .opt{color:var(--faint);font-weight:600}
+.input-wrap{position:relative}
+.input-wrap input,.field>input,.field>select,.field>textarea{width:100%;background:var(--panel);border:1.5px solid var(--line);border-radius:13px;color:var(--text);padding:13px 15px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+input::placeholder,textarea::placeholder{color:#5f5f5a}
+.pass-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-weight:700;font-size:.85rem;padding:8px 12px;min-height:36px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check-line{display:flex;gap:11px;align-items:flex-start;color:var(--muted);font-size:.92rem;line-height:1.5;padding:6px 0 2px;cursor:pointer}
+.check-line input{width:22px;height:22px;accent-color:var(--green);flex:none;margin:1px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:13px;padding:14px 22px;font-weight:800;font-size:1rem;text-decoration:none;transition:transform .12s,background .15s,border-color .15s;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--green);color:#08130d;width:100%}
+.btn-primary:hover{background:#45e2a4}
+.btn-ghost{background:var(--panel2);color:var(--text);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:#4a4a4a}
+.btn-danger{background:var(--red-soft);color:var(--red);border:1.5px solid rgba(255,107,94,.35)}
+.btn-sm{padding:10px 16px;font-size:.9rem;border-radius:11px;min-height:42px}
+.btn-auto{width:auto}
+.forgot-row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 18px}
+.link-btn{background:none;border:0;color:var(--green);font-weight:700;padding:8px 4px;min-height:36px}
+.form-error{background:var(--red-soft);border:1px solid rgba(255,107,94,.4);color:#ffb3ab;border-radius:12px;padding:13px 15px;font-weight:600;line-height:1.5;margin-bottom:16px}
+.form-ok{background:var(--green-soft);border:1px solid rgba(47,212,143,.4);color:#a9ecd0;border-radius:12px;padding:13px 15px;font-weight:600;line-height:1.5;margin-bottom:16px}
+.auth-alt{text-align:center;color:var(--muted);margin-top:20px;font-size:.95rem}
+
+/* ---------- APP ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100dvh}
+.sidebar{border-right:1px solid var(--line);background:#191919;padding:26px 18px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100dvh}
+.sidebar .logo{font-size:1.75rem;padding:2px 10px 22px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:var(--muted);font-weight:700;font-size:1rem;padding:13px 14px;border-radius:12px;text-align:left}
+.nav-btn svg{flex:none}
+.nav-btn:hover{color:var(--text);background:var(--panel)}
+.nav-btn.active{background:var(--green-soft);color:var(--green)}
+.side-user{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}
+.side-user .empresa{font-weight:800;line-height:1.3}
+.side-user .resp{color:var(--muted);font-size:.86rem;margin:3px 0 6px;word-break:break-word}
+.side-user .pix{color:var(--green);font-weight:700;font-size:.86rem;margin:0 0 12px;line-height:1.45}
+.field-hint{color:var(--faint);font-size:.86rem;line-height:1.5;margin-top:7px}
+.pix-box{background:var(--green-soft);border:1.5px solid rgba(47,212,143,.45);border-radius:13px;padding:14px 15px;line-height:1.55}
+.pix-box .pix-title{font-weight:800;color:var(--green)}
+.pix-box .pix-num{font-weight:800;font-size:1.08rem;letter-spacing:.01em}
+.pix-box p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.pix-box .pix-fix{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pix-box .pix-fix input{flex:1;min-width:190px;background:var(--panel);border:1.5px solid var(--line);border-radius:11px;color:var(--text);padding:11px 13px;outline:none}
+.side-user button{width:100%}
+.main{padding:30px clamp(18px,3.5vw,44px) 110px;max-width:1180px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h1{font-size:clamp(1.6rem,3vw,2.15rem);letter-spacing:-.025em;margin:0 0 5px}
+.topbar p{color:var(--muted);margin:0;line-height:1.55}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.stat .label{color:var(--muted);font-weight:700;font-size:.86rem;display:flex;align-items:center;gap:8px}
+.stat .label i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.stat .value{font-size:clamp(1.45rem,2.6vw,1.95rem);font-weight:800;letter-spacing:-.02em;margin:9px 0 3px}
+.stat .hint{color:var(--faint);font-size:.86rem}
+.notice{display:flex;gap:13px;background:#1c2a20;border:1px solid #2b4a36;border-radius:var(--radius);padding:17px 19px;line-height:1.6;color:#cfe9da;margin-bottom:22px}
+.notice b{color:#fff}
+.notice svg{flex:none;margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px}
+.card h2{margin:0 0 4px;font-size:1.2rem;letter-spacing:-.01em}
+.card .card-sub{color:var(--muted);margin:0 0 18px;line-height:1.55;font-size:.95rem}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.section-head h2{margin:0;font-size:1.25rem}
+.empty{text-align:center;padding:38px 18px;color:var(--muted);line-height:1.6}
+.empty .big{font-size:1.15rem;font-weight:800;color:var(--text);margin-bottom:5px}
+
+/* charge cards */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;background:var(--panel);border:1.5px solid var(--line);border-radius:13px;color:var(--text);padding:13px 15px 13px 44px;outline:none}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;border-radius:999px;padding:10px 17px;min-height:42px}
+.chip.active{background:var(--green);border-color:var(--green);color:#08130d}
+.charge{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;margin-bottom:14px}
+.charge-top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.charge .nome{font-weight:800;font-size:1.12rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tag-exemplo{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--amber);background:var(--amber-soft);padding:3px 9px;border-radius:999px}
+.charge .desc{color:var(--muted);margin-top:3px;line-height:1.5}
+.charge .valor{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;text-align:right}
+.charge .venc{text-align:right;color:var(--muted);font-size:.9rem;margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem;padding:5px 12px;border-radius:999px}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-pendente{background:var(--blue-soft);color:var(--blue)}
+.b-hoje{background:var(--amber-soft);color:var(--amber)}
+.b-vencida{background:var(--red-soft);color:var(--red)}
+.b-paga{background:var(--green-soft);color:var(--green)}
+.b-cancelada{background:rgba(255,255,255,.07);color:var(--muted)}
+.charge-meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.meta-pill{font-size:.82rem;font-weight:700;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.meta-pill.on{color:var(--green);border-color:rgba(47,212,143,.4);background:var(--green-soft)}
+.charge-actions{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px}
+.send-btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:11px 16px;font-weight:800;font-size:.92rem;text-decoration:none;border:1.5px solid;min-height:44px}
+.send-mail{background:var(--blue-soft);color:var(--blue);border-color:rgba(94,178,255,.4)}
+.send-sms{background:var(--amber-soft);color:var(--amber);border-color:rgba(255,184,77,.4)}
+.spacer{flex:1}
+
+/* form */
+input[type="date"]{color-scheme:dark}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:11px}
+.switch-row .t{font-weight:800}
+.switch-row .d{color:var(--muted);font-size:.88rem;margin-top:2px;line-height:1.45}
+.switch{position:relative;width:58px;height:34px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+.switch .track{position:absolute;inset:0;background:#3a3a3a;border-radius:999px;transition:.2s}
+.switch .track::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:4px;left:4px;transition:.2s}
+.switch input:checked+.track{background:var(--green)}
+.switch input:checked+.track::after{transform:translateX(24px)}
+.switch input:focus-visible+.track{box-shadow:0 0 0 4px var(--green-soft)}
+.form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.form-actions .btn-primary{flex:1;min-width:220px}
+
+/* automations */
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:18px;position:relative}
+.step .when{font-weight:800;color:var(--green);font-size:.85rem;letter-spacing:.05em;text-transform:uppercase}
+.step h3{margin:7px 0 6px;font-size:1.02rem}
+.step p{color:var(--muted);margin:0;line-height:1.55;font-size:.92rem}
+.step.off{opacity:.5}
+.step.off .when{color:var(--muted)}
+.previews{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.preview{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--panel2)}
+.preview-head{display:flex;align-items:center;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line);font-weight:800}
+.preview-head .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.preview-body{padding:17px;line-height:1.65;font-size:.94rem;color:#e8e8e2;white-space:pre-wrap;word-break:break-word;flex:1}
+.preview-body .subj{font-weight:800;color:#fff;margin-bottom:9px}
+.bubble{background:#0f241a;border:1px solid #1d4632;border-radius:14px 14px 14px 4px;padding:13px 15px}
+.preview-foot{padding:0 17px 17px}
+.preview-foot .send-btn{width:100%;justify-content:center}
+
+/* reports */
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bar-row{margin-bottom:17px}
+.bar-row .bar-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;font-weight:700}
+.bar-row .bar-top span:last-child{color:var(--muted);font-weight:600;text-align:right}
+.bar{height:12px;background:#2c2c2c;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+.big-total{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+/* ---------- calendário próprio (com lápis) ---------- */
+.date-field-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:13px;color:var(--text);padding:13px 15px;font-weight:600;text-align:left;transition:border-color .15s,box-shadow .15s}
+.date-field-btn:hover{border-color:#4a4a4a}
+.date-field-btn:focus-visible{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft);outline:none}
+.date-field-btn svg{color:var(--green);flex:none}
+.date-field-btn.is-empty span{color:#5f5f5a}
+.picker-back{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:80}
+.picker-back.open{display:flex}
+.picker{background:#262626;border:1px solid #3a3a3a;border-radius:28px;padding:26px 24px 16px;width:100%;max-width:400px;box-shadow:var(--shadow);animation:fade .2s ease}
+.picker-label{color:var(--muted);font-size:.95rem;margin-bottom:14px}
+.picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px}
+.picker-big{font-size:clamp(1.5rem,6vw,1.85rem);font-weight:500;letter-spacing:-.01em;line-height:1.2;padding-top:4px}
+.picker-icon-btn{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:transparent;color:#e8e8e2;display:grid;place-items:center}
+.picker-icon-btn:hover{background:#333;color:var(--green)}
+.picker-icon-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.picker-monthrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.picker-month{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--text);font-weight:600;font-size:1rem;padding:8px 6px;border-radius:10px;min-height:40px;text-align:left}
+.picker-month svg{color:var(--muted);transition:transform .2s}
+.picker-month[aria-expanded="true"] svg{transform:rotate(180deg)}
+.picker-nav{display:flex;gap:2px}
+.picker-nav button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--text);display:grid;place-items:center}
+.picker-nav button:hover{background:#333}
+.picker-jump{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:14px}
+.picker-jump select,.picker-jump input{width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:11px;color:var(--text);padding:10px 12px;outline:none;min-height:46px}
+.picker-jump select:focus,.picker-jump input:focus{border-color:var(--green)}
+.picker-week,.picker-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.picker-week span{color:var(--muted);font-size:.85rem;font-weight:600;padding:8px 0}
+.picker-day{width:44px;height:44px;margin:2px auto;border-radius:50%;border:0;background:transparent;color:var(--text);font-size:1rem;display:grid;place-items:center;padding:0}
+.picker-day:hover{background:#383838}
+.picker-day:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.picker-day.today{box-shadow:inset 0 0 0 1.5px var(--green);color:var(--green);font-weight:800}
+.picker-day.selected{background:var(--green);color:#08130d;font-weight:800;box-shadow:none}
+.picker-manual-label{display:block;font-weight:700;font-size:.9rem;margin-bottom:8px}
+.picker-manual-input{width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:13px;color:var(--text);padding:14px 15px;font-size:1.25rem;font-weight:700;letter-spacing:.06em;outline:none}
+.picker-manual-input:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+.picker-manual-input.invalid{border-color:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
+.picker-hint{color:var(--faint);font-size:.88rem;margin-top:9px;line-height:1.5}
+.picker-error{color:#ffb3ab;font-weight:700;font-size:.92rem;margin-top:10px;line-height:1.5}
+.picker-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:16px}
+.picker-actions button{background:none;border:0;color:var(--green);font-weight:800;font-size:1rem;padding:12px 18px;border-radius:12px;min-height:48px}
+.picker-actions button:hover{background:var(--green-soft)}
+@media(max-width:430px){
+  .picker-back{padding:12px}
+  .picker{padding:22px 16px 12px;border-radius:24px}
+  .picker-day{width:40px;height:40px}
 }
 
-/* =========================================================================
-   RESET
-   ========================================================================= */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
-body{
-  background:var(--bg);
-  color:var(--white);
-  font-family:var(--font-body);
-  line-height:1.55;
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
+/* automações: frequência, regras, fila e log */
+.freq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:14px}
+.freq-card{border:1.5px solid var(--line);background:var(--panel2);border-radius:15px;padding:17px;text-align:left;color:var(--text);width:100%}
+.freq-card:hover{border-color:#4a4a4a}
+.freq-card.active{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 3px rgba(47,212,143,.15)}
+.freq-card .freq-name{font-weight:800;font-size:1.08rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.freq-card .freq-badge{font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#08130d;background:var(--green);border-radius:999px;padding:3px 9px}
+.freq-card p{color:var(--muted);line-height:1.55;font-size:.92rem;margin:8px 0 0}
+.freq-card.active p{color:#cfe9da}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rules-grid .switch-row{margin-bottom:0}
+.day-chips{display:flex;gap:8px;flex-wrap:wrap}
+.day-chip{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);font-weight:800;border-radius:999px;padding:10px 15px;min-height:44px}
+.day-chip.active{background:var(--green);border-color:var(--green);color:#08130d}
+.day-chip:disabled{opacity:.45;cursor:not-allowed}
+.check-chips{display:flex;gap:8px;flex-wrap:wrap}
+.queue-item{display:flex;gap:13px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:11px}
+.queue-item .q-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:800;font-size:.78rem}
+.q-mail{background:var(--blue-soft);color:var(--blue)}
+.q-sms{background:var(--amber-soft);color:var(--amber)}
+.queue-item .q-main{flex:1;min-width:0;line-height:1.5}
+.queue-item .q-title{font-weight:800}
+.queue-item .q-sub{color:var(--muted);font-size:.9rem}
+.q-status{flex:none;font-weight:800;font-size:.8rem;padding:6px 12px;border-radius:999px;text-align:center}
+.q-agendado{background:var(--blue-soft);color:var(--blue)}
+.q-pronto{background:var(--green-soft);color:var(--green)}
+.q-bloqueado{background:var(--red-soft);color:var(--red)}
+.q-simulado{background:rgba(255,255,255,.08);color:var(--muted)}
+.log-item{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:13px 2px;line-height:1.55}
+.log-item:last-child{border-bottom:0}
+.log-item .log-sub{color:var(--muted);font-size:.9rem}
+.queue-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:1020px){.freq-grid{grid-template-columns:1fr}.rules-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.queue-item{flex-wrap:wrap}.q-status{margin-left:51px}.queue-actions .btn{flex:1}}
+
+/* integrações / Mercado Pago */
+.mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.mp-brand{font-size:1.55rem;font-weight:800;letter-spacing:-.02em}
+.mp-brand span{color:#38b6ff}
+.mp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn-mp{background:#009ee3;color:#fff}
+.btn-mp:hover{background:#18b0f2}
+.secure-list{margin:0;padding-left:20px;color:var(--muted);line-height:1.65}
+.secure-list li{margin-bottom:9px}
+.secure-list b{color:var(--text)}
+.pay-box{background:rgba(0,158,227,.1);border:1.5px solid rgba(0,158,227,.4);border-radius:13px;padding:13px 15px;margin-bottom:14px;line-height:1.55}
+.pay-box .pay-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.pay-box .pay-title{font-weight:800;color:#7ccfff}
+.pay-box .pay-url{word-break:break-all;color:var(--muted);font-size:.9rem;margin-top:5px}
+.send-pay{background:rgba(0,158,227,.14);color:#7ccfff;border-color:rgba(0,158,227,.45)}
+.mp-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#14202a;border:1px solid #23455c;border-radius:var(--radius);padding:17px 19px;line-height:1.6;color:#d6ecfa;margin-bottom:22px}
+.mp-banner b{color:#fff}
+.mp-banner .btn{flex:none}
+
+/* modal + toast */
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.modal-back.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;max-width:440px;width:100%;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 9px;font-size:1.25rem}
+.modal p{color:var(--muted);line-height:1.6;margin:0 0 20px}
+.modal .row{display:flex;gap:11px}
+.modal .row .btn{flex:1}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,90px);background:#f5f5f2;color:#141414;font-weight:800;padding:15px 22px;border-radius:14px;box-shadow:var(--shadow);z-index:70;opacity:0;visibility:hidden;transition:transform .3s ease,opacity .3s ease,visibility .3s;max-width:min(92vw,480px);text-align:center;line-height:1.45}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.bottom-nav{display:none}
+
+@media(max-width:1020px){
+  .stats{grid-template-columns:1fr 1fr}
+  .previews{grid-template-columns:1fr}
+  .timeline{grid-template-columns:1fr}
+  .report-grid{grid-template-columns:1fr}
 }
-img,svg{display:block;max-width:100%;}
-a{color:inherit;text-decoration:none;}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
-::selection{background:var(--green);color:#04130a;}
-:focus-visible{outline:2px solid var(--green-light);outline-offset:3px;border-radius:4px;}
-
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
-@media(min-width:640px){.wrap{padding:0 32px;}}
-
-section{padding:72px 0;position:relative;}
-@media(min-width:768px){section{padding:96px 0;}}
-
-.eyebrow{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
-  color:var(--green-light);
+@media(max-width:860px){
+  .auth-wrap{padding:24px 16px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .auth-card{padding:30px 22px 24px}
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:22px 16px 120px}
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:rgba(24,24,24,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:50;padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottom-nav button{background:none;border:0;color:var(--muted);font-weight:700;font-size:.66rem;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:11px;min-height:52px}
+  .bottom-nav button.active{color:var(--green);background:var(--green-soft)}
+  .mobile-head{display:flex!important}
 }
-.eyebrow::before{content:"";width:14px;height:1px;background:var(--green);}
-
-.section-head{max-width:600px;margin-bottom:40px;}
-@media(min-width:768px){.section-head{margin-bottom:52px;}}
-.section-title{
-  font-family:var(--font-display);font-weight:700;
-  font-size:clamp(1.5rem, 4.2vw, 2.3rem);
-  letter-spacing:-0.02em;line-height:1.24;margin-top:12px;
-}
-.section-sub{margin-top:14px;color:var(--gray);font-size:0.98rem;line-height:1.65;max-width:520px;}
-
-/* =========================================================================
-   BACKGROUND FX
-   ========================================================================= */
-.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
-.bg-grid{
-  position:absolute;inset:0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 70% 55% at 62% 8%, black 0%, transparent 70%);
-}
-.bg-glow{
-  position:absolute;top:-12%;right:8%;width:900px;height:900px;
-  background:radial-gradient(circle, rgba(46,204,113,0.13) 0%, rgba(46,204,113,0.04) 40%, transparent 70%);
-  filter:blur(6px);
-}
-main, header, footer{position:relative;z-index:1;}
-
-/* =========================================================================
-   HEADER
-   ========================================================================= */
-header{
-  position:sticky;top:0;z-index:60;padding:16px 0;
-  transition:background .35s var(--ease), border-color .35s var(--ease), padding .35s var(--ease);
-  border-bottom:1px solid transparent;
-}
-header.scrolled{
-  padding:12px 0;background:rgba(8,12,10,0.72);
-  backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
-  border-bottom:1px solid var(--border);
-}
-.header-inner{display:flex;align-items:center;justify-content:space-between;}
-.logo{font-family:var(--font-display);font-weight:700;font-size:1.14rem;letter-spacing:-0.01em;}
-.logo .fy{color:var(--green);text-shadow:0 0 20px rgba(46,204,113,0.4);}
-.nav-links{display:none;align-items:center;gap:34px;}
-.nav-links a{font-size:0.9rem;font-weight:500;color:var(--gray);transition:color .2s var(--ease);}
-.nav-links a:hover{color:var(--white);}
-@media(min-width:900px){.nav-links{display:flex;}}
-
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  font-weight:700;border-radius:11px;
-  transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
-  white-space:nowrap;
-}
-.btn-sm{background:var(--green);color:#04150c;font-size:0.84rem;padding:10px 16px;}
-.btn-sm:hover{background:var(--green-light);box-shadow:0 8px 22px rgba(46,204,113,0.25);transform:translateY(-1px);}
-
-.btn-primary{
-  background:linear-gradient(135deg, var(--green-light), var(--green));
-  color:#04150c;font-size:1rem;padding:16px 26px;
-  box-shadow:0 14px 34px rgba(46,204,113,0.22);
-  position:relative;overflow:hidden;
-}
-.btn-primary::after{
-  content:"";position:absolute;top:0;left:-130%;width:55%;height:100%;
-  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
-  transform:skewX(-20deg);transition:left .8s var(--ease);
-}
-.btn-primary:hover::after{left:140%;}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(46,204,113,0.32);}
-.btn-primary:active{transform:translateY(0);}
-
-/* =========================================================================
-   HERO
-   ========================================================================= */
-.hero{padding:44px 0 48px;}
-@media(min-width:768px){.hero{padding:76px 0 56px;}}
-.hero-grid{display:grid;grid-template-columns:1fr;gap:44px;align-items:center;}
-@media(min-width:980px){.hero-grid{grid-template-columns:1.06fr 0.94fr;gap:40px;}}
-
-.hero-copy h1{
-  font-family:var(--font-display);font-weight:700;
-  font-size:clamp(1.9rem, 7vw, 3.3rem);
-  line-height:1.14;letter-spacing:-0.025em;margin-top:18px;max-width:600px;
-}
-.hero-desc{margin-top:20px;font-size:1.02rem;color:var(--gray);max-width:480px;line-height:1.68;}
-
-.hero-highlight{
-  display:inline-block;margin-top:18px;font-family:var(--font-display);font-weight:600;font-size:1.02rem;
-  color:var(--green-light);background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2);
-  border-radius:12px;padding:12px 16px;line-height:1.5;max-width:480px;
-}
-
-.hero-ctas{margin-top:28px;}
-.trust-line{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;font-size:0.8rem;color:var(--gray-dark);}
-.trust-line span{display:inline-flex;align-items:center;gap:6px;}
-.trust-line svg{width:13px;height:13px;color:var(--green);flex-shrink:0;}
-
-/* =========================================================================
-   PHONE MOCKUP
-   ========================================================================= */
-.mockup-stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:480px;}
-@media(min-width:768px){.mockup-stage{min-height:560px;}}
-.phone-glow{position:absolute;width:420px;height:420px;background:radial-gradient(circle, rgba(46,204,113,0.18), transparent 68%);filter:blur(10px);z-index:0;}
-
-.phone{width:250px;position:relative;z-index:2;animation:floaty 7.5s ease-in-out infinite;}
-@media(min-width:768px){.phone{width:280px;}}
-@keyframes floaty{
-  0%,100%{transform:translateY(0) rotate(2.4deg);}
-  50%{transform:translateY(-14px) rotate(2.4deg);}
-}
-.phone-body{
-  background:linear-gradient(160deg,#1b231d,#0c110d);border-radius:38px;padding:11px;
-  box-shadow:0 40px 80px -22px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 1px rgba(255,255,255,0.08);
-  position:relative;
-}
-.phone-body::before{
-  content:"";position:absolute;top:6%;left:10%;width:36%;height:40%;
-  background:linear-gradient(135deg, rgba(255,255,255,0.06), transparent 70%);
-  border-radius:36px;pointer-events:none;
-}
-.phone-screen{background:linear-gradient(180deg,#0f1512,#0a0e0b);border-radius:28px;overflow:hidden;position:relative;padding:20px 14px 16px;}
-.phone-island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:76px;height:22px;background:#040705;border-radius:14px;z-index:6;}
-
-.app-topbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:14px;}
-.app-logo{font-family:var(--font-display);font-weight:700;font-size:0.86rem;}
-.app-logo .fy{color:var(--green);}
-.app-bell{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;}
-.app-bell svg{width:13px;height:13px;color:var(--gray);}
-
-.app-total-card{
-  background:linear-gradient(150deg, rgba(46,204,113,0.16), rgba(46,204,113,0.02));
-  border:1px solid rgba(46,204,113,0.2);border-radius:16px;padding:14px 14px 13px;margin-bottom:12px;
-}
-.app-total-label{font-size:0.64rem;color:var(--green-light);font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
-.app-total-value{font-family:var(--font-display);font-size:1.32rem;font-weight:700;letter-spacing:-0.01em;margin-top:5px;}
-
-.app-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
-.app-stat-box{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:11px;padding:8px 10px;}
-.app-stat-label{font-size:0.6rem;color:var(--gray);text-transform:uppercase;letter-spacing:.03em;font-weight:700;}
-.app-stat-value{font-size:0.78rem;font-weight:700;margin-top:3px;}
-.app-stat-value.pend{color:#E8B94F;}
-.app-stat-value.recv{color:var(--green-light);}
-
-.app-section-label{font-size:0.62rem;color:var(--gray-dark);font-weight:700;letter-spacing:0.03em;text-transform:uppercase;margin:14px 0 7px;}
-.app-list{display:flex;flex-direction:column;gap:6px;}
-.app-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.045);border-radius:12px;padding:8px 10px;}
-.app-row-left{display:flex;align-items:center;gap:8px;}
-.app-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#232b26,#161c18);display:flex;align-items:center;justify-content:center;font-size:0.58rem;font-weight:700;color:var(--gray);flex-shrink:0;}
-.app-row-name{font-size:0.72rem;font-weight:600;}
-.app-row-value{font-size:0.64rem;color:var(--gray);margin-top:1px;}
-.app-status{font-size:0.56rem;font-weight:700;padding:3px 7px;border-radius:100px;white-space:nowrap;}
-.app-status.pending{color:#E8B94F;background:rgba(232,185,79,0.12);}
-.app-status.paid{color:var(--green-light);background:rgba(46,204,113,0.14);}
-
-.app-cta{margin-top:12px;background:var(--green);color:#04150c;font-weight:700;font-size:0.74rem;padding:11px;border-radius:11px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 24px rgba(46,204,113,0.26);}
-.app-cta svg{width:12px;height:12px;}
-
-.float-card{
-  position:absolute;background:rgba(18,25,20,0.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--border);border-radius:14px;padding:10px 13px;
-  display:flex;align-items:center;gap:9px;font-size:0.72rem;font-weight:600;
-  box-shadow:0 20px 44px rgba(0,0,0,0.4);z-index:3;animation:floaty2 6.4s ease-in-out infinite;
-}
-.float-check{width:20px;height:20px;border-radius:50%;background:rgba(46,204,113,0.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.float-check svg{width:11px;height:11px;color:var(--green-light);}
-.float-1{top:8%;left:-6%;animation-delay:.3s;}
-.float-2{bottom:14%;right:-7%;animation-delay:1.1s;}
-@keyframes floaty2{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
-@media(max-width:420px){
-  .float-card{font-size:0.62rem;padding:7px 9px;}
-  .float-1{left:-2%;top:4%;}
-  .float-2{right:-2%;}
-}
-
-/* =========================================================================
-   REVEAL
-   ========================================================================= */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease), transform .6s var(--ease);}
-.reveal.in{opacity:1;transform:translateY(0);}
-.reveal-delay-1.in{transition-delay:.07s;}
-.reveal-delay-2.in{transition-delay:.14s;}
-.reveal-delay-3.in{transition-delay:.21s;}
-
-/* =========================================================================
-   PROBLEMA — BUBBLES
-   ========================================================================= */
-.bubbles-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-@media(min-width:640px){.bubbles-grid{grid-template-columns:repeat(4,1fr);gap:14px;}}
-.bubble{
-  background:var(--card);border:1px solid var(--border);border-radius:16px 16px 16px 4px;
-  padding:16px 16px;font-size:0.86rem;color:var(--gray);font-weight:500;line-height:1.5;
-  transition:transform .3s var(--ease), border-color .3s var(--ease);
-}
-.bubble:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.14);}
-.bubble .quote-mark{color:var(--gray-dark);font-size:1.3rem;font-family:var(--font-display);line-height:1;display:block;margin-bottom:6px;}
-
-.problem-punch{margin-top:44px;text-align:center;}
-.problem-punch p{
-  font-family:var(--font-display);font-weight:700;font-size:clamp(1.25rem, 3.4vw, 1.7rem);
-  letter-spacing:-0.015em;max-width:640px;margin:0 auto;line-height:1.4;
-}
-.problem-punch .g{color:var(--green);}
-
-/* =========================================================================
-   SOLUÇÃO — CARDS
-   ========================================================================= */
-.solution-grid{display:grid;grid-template-columns:1fr;gap:14px;}
-@media(min-width:640px){.solution-grid{grid-template-columns:1fr 1fr;}}
-@media(min-width:1000px){.solution-grid{grid-template-columns:repeat(4,1fr);}}
-.solution-card{
-  background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 22px;
-  transition:transform .3s var(--ease), border-color .3s var(--ease);
-}
-.solution-card:hover{transform:translateY(-4px);border-color:rgba(46,204,113,0.24);}
-.solution-icon{width:40px;height:40px;border-radius:11px;background:rgba(46,204,113,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
-.solution-icon svg{width:19px;height:19px;color:var(--green);}
-.solution-card h3{font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:7px;}
-.solution-card p{color:var(--gray);font-size:0.87rem;line-height:1.6;}
-
-/* =========================================================================
-   FORM (compact, mid-page)
-   ========================================================================= */
-.form-compact{
-  background:var(--card);border:1px solid var(--border);border-radius:22px;
-  padding:34px 26px;max-width:560px;margin:0 auto;position:relative;overflow:hidden;
-  box-shadow:0 30px 80px -30px rgba(0,0,0,0.5);
-}
-.form-compact::before{
-  content:"";position:absolute;top:-45%;right:-15%;width:300px;height:300px;
-  background:radial-gradient(circle, rgba(46,204,113,0.12), transparent 70%);pointer-events:none;
-}
-.form-compact h2{font-family:var(--font-display);font-weight:700;font-size:1.35rem;letter-spacing:-0.02em;text-align:center;position:relative;}
-.form-compact > p.form-sub{margin-top:10px;color:var(--gray);font-size:0.92rem;text-align:center;position:relative;}
-
-.form-row{margin-top:24px;position:relative;display:flex;flex-direction:column;gap:12px;}
-@media(min-width:560px){
-  .form-row{flex-direction:row;gap:10px;}
-  .form-row .field{flex:1;}
-  .form-row button{flex-shrink:0;}
-}
-.field label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-.field input{
-  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:11px;
-  padding:15px 16px;color:var(--white);font-size:0.96rem;font-family:inherit;
-  transition:border-color .25s var(--ease), box-shadow .25s var(--ease);
-}
-.field input::placeholder{color:var(--gray-dark);}
-.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(46,204,113,0.14);}
-.form-compact .btn-primary{padding:15px 24px;font-size:0.94rem;}
-
-.form-fineprint{margin-top:14px;font-size:0.75rem;color:var(--gray-dark);text-align:center;position:relative;}
-
-.form-success{display:none;text-align:center;padding:12px 0 4px;}
-.form-success.show{display:block;}
-.form-success .check-circle{width:48px;height:48px;border-radius:50%;background:rgba(46,204,113,0.14);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
-.form-success .check-circle svg{width:22px;height:22px;color:var(--green-light);}
-.form-success h3{font-family:var(--font-display);font-size:1.05rem;font-weight:700;}
-.form-success p{margin-top:7px;color:var(--gray);font-size:0.88rem;}
-
-/* =========================================================================
-   FEITO PARA VOCÊ
-   ========================================================================= */
-.chips-wrap{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;}
-.chip{
-  border:1px solid var(--border);background:var(--card);color:var(--gray);
-  font-size:0.78rem;font-weight:600;letter-spacing:0.02em;padding:10px 17px;border-radius:100px;
-  transition:border-color .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
-}
-.chip:hover{border-color:rgba(46,204,113,0.35);color:var(--white);transform:translateY(-2px);}
-.made-for-msg{margin-top:26px;color:var(--gray);font-size:0.98rem;max-width:560px;line-height:1.65;}
-
-/* =========================================================================
-   COMO FUNCIONA
-   ========================================================================= */
-.steps-wrap{position:relative;}
-.steps{display:grid;grid-template-columns:1fr;gap:16px;position:relative;}
-@media(min-width:860px){
-  .steps{grid-template-columns:repeat(3,1fr);gap:20px;}
-  .steps-line{position:absolute;top:38px;left:calc(16.66% + 10px);right:calc(16.66% + 10px);height:1px;background:linear-gradient(90deg, transparent, var(--border) 15%, var(--border) 85%, transparent);z-index:0;}
-}
-.step-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 24px;position:relative;z-index:1;transition:transform .3s var(--ease), border-color .3s var(--ease);}
-.step-card:hover{transform:translateY(-4px);border-color:rgba(46,204,113,0.25);}
-.step-num{width:42px;height:42px;border-radius:50%;background:var(--bg);border:1px solid rgba(46,204,113,0.3);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:0.92rem;color:var(--green);margin-bottom:18px;}
-.step-card h3{font-family:var(--font-display);font-size:1.02rem;font-weight:600;margin-bottom:8px;}
-.step-card p{color:var(--gray);font-size:0.88rem;line-height:1.6;}
-
-/* =========================================================================
-   CTA INTERMEDIÁRIO
-   ========================================================================= */
-.cta-mid{text-align:center;padding:70px 0;}
-.cta-mid h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-0.02em;max-width:560px;margin:0 auto;line-height:1.3;}
-.cta-mid p{margin-top:14px;color:var(--gray);font-size:0.98rem;}
-.cta-mid .btn-primary{margin-top:26px;}
-
-/* =========================================================================
-   CTA FINAL / FORM GRANDE
-   ========================================================================= */
-.cta-final{padding:80px 0 100px;}
-.final-panel{
-  background:var(--card);border:1px solid var(--border);border-radius:28px;
-  padding:48px 30px;max-width:640px;margin:0 auto;text-align:center;position:relative;overflow:hidden;
-  box-shadow:0 40px 100px -30px rgba(0,0,0,0.55);
-}
-@media(min-width:640px){.final-panel{padding:56px 48px;}}
-.final-panel::before{
-  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;height:340px;
-  background:radial-gradient(circle, rgba(46,204,113,0.1), transparent 70%);pointer-events:none;
-}
-.final-panel h2{
-  font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,4.2vw,2.2rem);
-  letter-spacing:-0.02em;line-height:1.26;position:relative;
-}
-.final-panel p.final-sub{margin-top:14px;color:var(--gray);font-size:1rem;position:relative;max-width:440px;margin-left:auto;margin-right:auto;}
-.final-panel form{margin-top:30px;position:relative;}
-.final-panel .form-row{margin-top:0;}
-.final-panel .form-fineprint{margin-top:16px;}
-
-/* =========================================================================
-   FOOTER
-   ========================================================================= */
-footer{border-top:1px solid var(--border);padding:40px 0 28px;}
-.footer-top{display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center;}
-@media(min-width:700px){.footer-top{flex-direction:row;justify-content:space-between;text-align:left;}}
-.footer-tag{margin-top:8px;color:var(--gray);font-size:0.84rem;}
-.footer-links{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;}
-.footer-links a{font-size:0.84rem;color:var(--gray);transition:color .2s var(--ease);}
-.footer-links a:hover{color:var(--white);}
-.footer-bottom{margin-top:30px;padding-top:20px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;color:var(--gray-dark);font-size:0.74rem;}
-@media(min-width:700px){.footer-bottom{flex-direction:row;justify-content:space-between;}}
-
-/* =========================================================================
-   STICKY MOBILE CTA
-   ========================================================================= */
-.sticky-cta{
-  position:fixed;left:0;right:0;bottom:0;z-index:70;
-  padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-  background:rgba(8,12,10,0.88);
-  backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%);
-  border-top:1px solid var(--border);
-  transform:translateY(110%);
-  transition:transform .35s var(--ease);
-}
-.sticky-cta.show{transform:translateY(0);}
-.sticky-cta a{
-  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
-  background:linear-gradient(135deg, var(--green-light), var(--green));
-  color:#04150c;font-weight:700;font-size:0.94rem;padding:14px;border-radius:12px;
-}
-@media(min-width:900px){.sticky-cta{display:none;}}
-
-/* =========================================================================
-   REDUCED MOTION
-   ========================================================================= */
-@media(prefers-reduced-motion: reduce){
-  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+.mobile-head{display:none;justify-content:space-between;align-items:center;margin-bottom:20px}
+.mobile-head .logo{font-size:1.5rem}
+@media(max-width:560px){
+  .grid2{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr;gap:11px}
+  .stat{padding:16px}
+  .charge .valor{text-align:left}
+  .charge .venc{text-align:left}
+  .charge-actions .btn,.charge-actions .send-btn{flex:1;justify-content:center}
+  .spacer{display:none}
 }
 </style>
 </head>
 <body>
 
-<div class="bg-fx" aria-hidden="true">
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
-</div>
+<!-- ================= AUTH ================= -->
+<section id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="logo">Cobre<span class="fy">fy</span></div>
+      <p>Cobrança por e-mail e SMS, sem complicação.</p>
+    </div>
+    <h2 id="authTitle">Bem-vindo de volta</h2>
 
-<!-- ============================= HEADER ============================= -->
-<header id="site-header">
-  <div class="wrap header-inner">
-    <a href="#top" class="logo">Cobre<span class="fy"> fy</span></a>
-    <nav class="nav-links" aria-label="Navegação principal">
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#solucao">Solução</a>
-      <a href="#waitlist">Lista de espera</a>
-    </nav>
-    <a href="#waitlist" class="btn btn-sm">Entrar na lista</a>
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabLogin" class="active">Entrar</button>
+        <button type="button" id="tabSignup">Criar conta</button>
+      </div>
+
+      <div id="authError" class="form-error hidden" role="alert"></div>
+      <div id="authOk" class="form-ok hidden" role="status"></div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="voce@empresa.com.br">
+        </div>
+        <div class="field">
+          <label for="loginPass">Senha</label>
+          <div class="input-wrap">
+            <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
+            <button type="button" class="pass-toggle" data-toggle="loginPass">Mostrar</button>
+          </div>
+        </div>
+        <div class="forgot-row">
+          <span></span>
+          <button type="button" class="link-btn" id="forgotBtn">Esqueci minha senha</button>
+        </div>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+      </form>
+
+      <!-- FORGOT -->
+      <form id="forgotForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="forgotEmail">E-mail da sua conta</label>
+          <input id="forgotEmail" type="email" autocomplete="email" placeholder="voce@empresa.com.br">
+        </div>
+        <div class="field hidden" id="newPassField">
+          <label for="newPass">Nova senha</label>
+          <div class="input-wrap">
+            <input id="newPass" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+            <button type="button" class="pass-toggle" data-toggle="newPass">Mostrar</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" id="forgotSubmit">Continuar</button>
+        <p class="auth-alt"><button type="button" class="link-btn" id="backToLogin">Voltar para o login</button></p>
+      </form>
+
+      <!-- SIGNUP -->
+      <form id="signupForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="suEmpresa">Nome da empresa</label>
+          <input id="suEmpresa" type="text" autocomplete="organization" placeholder="Nome da sua empresa">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="suResp">Seu nome</label>
+            <input id="suResp" type="text" autocomplete="name" placeholder="Responsável">
+          </div>
+          <div class="field">
+            <label for="suFone">Celular da empresa (chave Pix)</label>
+            <input id="suFone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(47) 99999-9999">
+          </div>
+        </div>
+        <p class="field-hint" style="margin:-6px 0 15px">Esse celular é a <b style="color:var(--green)">chave Pix da sua empresa</b>: ele vai automaticamente em todas as mensagens para o cliente pagar você.</p>
+        <div class="field">
+          <label for="suEmail">E-mail</label>
+          <input id="suEmail" type="email" autocomplete="email" placeholder="voce@empresa.com.br">
+        </div>
+        <div class="field">
+          <label for="suPass">Senha</label>
+          <div class="input-wrap">
+            <input id="suPass" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+            <button type="button" class="pass-toggle" data-toggle="suPass">Mostrar</button>
+          </div>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" id="suTerms">
+          <span>Aceito os termos de uso e a política de privacidade do Cobrefy.</span>
+        </label>
+        <div style="height:14px"></div>
+        <button class="btn btn-primary" type="submit">Criar minha conta</button>
+      </form>
+
+      <p class="auth-alt">Quer só conhecer? <button type="button" class="link-btn" id="demoBtn">Ver demonstração</button></p>
   </div>
-</header>
+</section>
 
-<main id="top">
+<!-- ================= APP ================= -->
+<section id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="logo">Cobre<span class="fy">fy</span><small>Cobrança automática</small></div>
+    <button class="nav-btn active" data-view="painel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</button>
+    <button class="nav-btn" data-view="cobrancas"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>Cobranças</button>
+    <button class="nav-btn" data-view="nova"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nova cobrança</button>
+    <button class="nav-btn" data-view="automacoes"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>Automações</button>
+    <button class="nav-btn" data-view="integracoes"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 5.93"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07L13 18.07"/></svg>Integrações</button>
+    <button class="nav-btn" data-view="relatorios"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Relatórios</button>
+    <div class="side-user">
+      <div class="empresa" id="sideEmpresa">—</div>
+      <div class="resp" id="sideResp">—</div>
+      <div class="pix" id="sidePix">—</div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair da conta</button>
+    </div>
+  </aside>
 
-  <!-- ============================= HERO ============================= -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy reveal">
-        <span class="eyebrow">Para quem trabalha por conta própria</span>
-        <h1>Você trabalha. Mas ainda precisa ficar cobrando?</h1>
-        <p class="hero-desc">
-          O Cobre fy ajuda você a organizar quem deve, acompanhar seus recebimentos e deixar a cobrança muito mais simples.
-        </p>
-        <span class="hero-highlight">Pare de perder tempo cobrando. Comece a organizar seus recebimentos.</span>
+  <main class="main">
+    <div class="mobile-head">
+      <div class="logo">Cobre<span class="fy">fy</span></div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtnMobile">Sair</button>
+    </div>
 
-        <div class="hero-ctas">
-          <a href="#waitlist" class="btn btn-primary">
-            Quero entrar na lista de espera
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
+    <!-- PAINEL -->
+    <div class="view active" id="view-painel">
+      <div class="topbar">
+        <div>
+          <h1 id="painelTitle">Olá!</h1>
+          <p>Veja o que precisa de atenção nas suas cobranças hoje.</p>
         </div>
-        <div class="trust-line">
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis para entrar</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Acesso antecipado</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sem compromisso</span>
+        <button class="btn btn-primary btn-auto" data-goto="nova">+ Nova cobrança</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="label"><i style="background:var(--blue)"></i>Total a receber</div><div class="value" id="stTotal">R$ 0,00</div><div class="hint" id="stTotalHint">—</div></div>
+        <div class="stat"><div class="label"><i style="background:var(--amber)"></i>Vencendo hoje</div><div class="value" id="stHoje">R$ 0,00</div><div class="hint" id="stHojeHint">—</div></div>
+        <div class="stat"><div class="label"><i style="background:var(--red)"></i>Vencidas</div><div class="value" id="stVencidas">R$ 0,00</div><div class="hint" id="stVencidasHint">—</div></div>
+        <div class="stat"><div class="label"><i style="background:var(--green)"></i>Pagas no mês</div><div class="value" id="stPagas">R$ 0,00</div><div class="hint" id="stPagasHint">—</div></div>
+      </div>
+      <div class="mp-banner" id="mpBanner"></div>
+      <div class="notice">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2fd48f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+        <div><b>Como funciona nesta etapa:</b> em <b>Automações</b> a régua já calcula a fila de SMS e e-mail antes, no dia e depois do vencimento, na frequência que você escolher e só das 08:00 às 20:00, de segunda a sábado. Os botões abaixo abrem a mensagem pronta para enviar com um toque; o disparo 100% automático exige backend com agendador + provedor de SMS/e-mail conectados.</div>
+      </div>
+      <div class="section-head">
+        <h2>Próximos vencimentos</h2>
+        <button class="btn btn-ghost btn-sm" data-goto="cobrancas">Ver todas</button>
+      </div>
+      <div id="upcomingList"></div>
+    </div>
+
+    <!-- COBRANÇAS -->
+    <div class="view" id="view-cobrancas">
+      <div class="topbar">
+        <div><h1>Cobranças</h1><p>Busque, filtre e envie lembretes para cada cliente.</p></div>
+        <button class="btn btn-primary btn-auto" data-goto="nova">+ Nova cobrança</button>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Buscar por cliente, descrição ou documento...">
         </div>
       </div>
+      <div class="chips" id="filterChips">
+        <button class="chip active" data-filter="todas">Todas</button>
+        <button class="chip" data-filter="pendente">Pendentes</button>
+        <button class="chip" data-filter="hoje">Vencendo hoje</button>
+        <button class="chip" data-filter="vencida">Vencidas</button>
+        <button class="chip" data-filter="paga">Pagas</button>
+        <button class="chip" data-filter="cancelada">Canceladas</button>
+      </div>
+      <div id="chargeList"></div>
+    </div>
 
-      <div class="mockup-stage reveal reveal-delay-1">
-        <div class="phone-glow" aria-hidden="true"></div>
-
-        <div class="float-card float-1">
-          <span class="float-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-          R$ 250 recebido
+    <!-- NOVA / EDITAR -->
+    <div class="view" id="view-nova">
+      <div class="topbar">
+        <div><h1 id="formTitle">Nova cobrança</h1><p>Preencha os dados do cliente, o valor e o vencimento. O resto o Cobrefy prepara.</p></div>
+      </div>
+      <form id="chargeForm" class="card" novalidate>
+        <div id="chargeError" class="form-error hidden" role="alert"></div>
+        <h2>Dados do cliente</h2>
+        <p class="card-sub">Quem vai receber a cobrança.</p>
+        <div class="field">
+          <label for="cNome">Nome do cliente</label>
+          <input id="cNome" type="text" placeholder="Ex.: Maria Silva">
         </div>
-        <div class="float-card float-2">
-          <span class="float-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-          Cobrança registrada
+        <div class="grid2">
+          <div class="field">
+            <label for="cFone">Celular do cliente <span class="opt">(para SMS)</span></label>
+            <input id="cFone" type="tel" inputmode="tel" placeholder="(47) 99999-9999">
+          </div>
+          <div class="field">
+            <label for="cEmail">E-mail do cliente</label>
+            <input id="cEmail" type="email" placeholder="cliente@email.com">
+          </div>
+        </div>
+        <div class="field">
+          <label for="cDoc">CPF ou CNPJ <span class="opt">(opcional)</span></label>
+          <input id="cDoc" type="text" inputmode="numeric" placeholder="000.000.000-00">
         </div>
 
-        <div class="phone" role="img" aria-label="Ilustração do aplicativo Cobre fy mostrando total a receber, pendente e recebido">
-          <div class="phone-body">
-            <div class="phone-screen">
-              <div class="phone-island"></div>
-              <div class="app-topbar">
-                <div class="app-logo">Cobre<span class="fy"> fy</span></div>
-                <div class="app-bell">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </div>
-              </div>
-
-              <div class="app-total-card">
-                <div class="app-total-label">Total a receber</div>
-                <div class="app-total-value">R$ 3.840,00</div>
-                <div class="app-stats">
-                  <div class="app-stat-box">
-                    <div class="app-stat-label">Pendente</div>
-                    <div class="app-stat-value pend">R$ 1.280,00</div>
-                  </div>
-                  <div class="app-stat-box">
-                    <div class="app-stat-label">Recebido</div>
-                    <div class="app-stat-value recv">R$ 2.560,00</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="app-section-label">Cobranças recentes</div>
-              <div class="app-list">
-                <div class="app-row">
-                  <div class="app-row-left">
-                    <div class="app-avatar">JS</div>
-                    <div><div class="app-row-name">João Silva</div><div class="app-row-value">R$ 250,00</div></div>
-                  </div>
-                  <span class="app-status pending">Pendente</span>
-                </div>
-                <div class="app-row">
-                  <div class="app-row-left">
-                    <div class="app-avatar">MS</div>
-                    <div><div class="app-row-name">Marcos Serviços</div><div class="app-row-value">R$ 480,00</div></div>
-                  </div>
-                  <span class="app-status pending">Pendente</span>
-                </div>
-                <div class="app-row">
-                  <div class="app-row-left">
-                    <div class="app-avatar">AP</div>
-                    <div><div class="app-row-name">Ana Paula</div><div class="app-row-value">R$ 180,00</div></div>
-                  </div>
-                  <span class="app-status paid">Pago</span>
-                </div>
-              </div>
-
-              <div class="app-cta">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                Nova cobrança
-              </div>
+        <div style="height:12px"></div>
+        <h2>Dados da dívida</h2>
+        <p class="card-sub">O que está sendo cobrado.</p>
+        <div class="field">
+          <label for="cDesc">Descrição</label>
+          <input id="cDesc" type="text" placeholder="Ex.: Compra no fiado — maio">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="cValor">Valor da dívida (R$)</label>
+            <input id="cValor" type="number" inputmode="decimal" min="0" step="0.01" placeholder="450,00">
+          </div>
+          <div class="field">
+            <label id="cVencLabel">Data de vencimento</label>
+            <input id="cVenc" type="hidden">
+            <button type="button" class="date-field-btn" id="cVencBtn" aria-labelledby="cVencLabel cVencText" aria-haspopup="dialog">
+              <span id="cVencText">Selecionar data</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Chave Pix para receber</label>
+          <div class="pix-box" id="pixBox">
+            <span class="pix-title">Chave Pix: celular da empresa</span>
+            <div class="pix-num" id="pixEmpresaNum">—</div>
+            <p id="pixEmpresaHint">Esse número entra sozinho em todas as mensagens da Sofy, por e-mail e SMS. Você não precisa digitar nada aqui.</p>
+            <div class="pix-fix hidden" id="pixFix">
+              <input id="empresaFoneInput" type="tel" inputmode="tel" placeholder="(47) 99999-9999" aria-label="Celular da empresa, chave Pix">
+              <button type="button" class="btn btn-primary btn-auto btn-sm" id="empresaFoneSave">Salvar celular</button>
             </div>
           </div>
         </div>
-      </div>
+        <div class="field">
+          <label for="cLink">Link de pagamento manual <span class="opt">(opcional, além do Pix)</span></label>
+          <input id="cLink" type="url" inputmode="url" placeholder="https://... — entra na mensagem como opção extra">
+          <p class="field-hint" id="mpFormHint">Com o <b style="color:#7ccfff">Mercado Pago conectado</b> em Integrações, depois de salvar é só tocar em <b style="color:var(--text)">Gerar link de pagamento</b> na cobrança: o cliente paga direto por Pix, boleto ou cartão, e o link entra sozinho na mensagem da Sofy.</p>
+        </div>
+
+        <div style="height:12px"></div>
+        <h2>Canais de cobrança</h2>
+        <p class="card-sub">Por onde o cliente recebe os lembretes.</p>
+        <div class="switch-row">
+          <div><div class="t">E-mail</div><div class="d">Cobrança detalhada na caixa de entrada.</div></div>
+          <label class="switch"><input type="checkbox" id="chEmail" checked><span class="track"></span></label>
+        </div>
+        <div class="switch-row">
+          <div><div class="t">SMS</div><div class="d">Mensagem curta direto no celular do cliente.</div></div>
+          <label class="switch"><input type="checkbox" id="chSms" checked><span class="track"></span></label>
+        </div>
+
+        <div style="height:14px"></div>
+        <h2>Régua de lembretes</h2>
+        <p class="card-sub">Os dias e a frequência depois do vencimento ficam em <b style="color:var(--text)">Automações</b> (padrão: 3 e 1 dia antes, no dia, e 1, 3, 7 e 15 dias depois, depois semanal). Aqui você só liga ou desliga para esta cobrança.</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="lemAntes">Antes do vencimento</label>
+            <select id="lemAntes">
+              <option value="0">Não enviar</option>
+              <option value="3" selected>Enviar pela régua geral</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lemDepois">Se atrasar</label>
+            <select id="lemDepois">
+              <option value="0">Não enviar</option>
+              <option value="1" selected>Enviar pela frequência escolhida</option>
+            </select>
+          </div>
+        </div>
+        <div class="switch-row">
+          <div><div class="t">No dia do vencimento</div><div class="d">Lembrete na manhã do vencimento.</div></div>
+          <label class="switch"><input type="checkbox" id="lemDia" checked><span class="track"></span></label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelFormBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="saveChargeBtn">Salvar cobrança</button>
+        </div>
+      </form>
     </div>
-  </section>
 
-  <!-- ============================= PROBLEMA ============================= -->
-  <section id="problema">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Isso te soa familiar?</span>
-        <h2 class="section-title">Você já ouviu isso de algum cliente.</h2>
+    <!-- AUTOMAÇÕES -->
+    <div class="view" id="view-automacoes">
+      <div class="topbar">
+        <div><h1>Automações</h1><p>Veja a régua de lembretes e como cada mensagem chega para o cliente.</p></div>
+      </div>
+      <div class="notice">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2fd48f" stroke-width="2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        <div><b>Como está nesta etapa:</b> a régua abaixo já calcula a fila completa de SMS e e-mail depois do vencimento, respeitando horário, dias e frequência. O <b>disparo real automático</b> (sem você tocar em nada) exige conectar um <b>backend com agendador</b> + <b>provedor de SMS</b> + <b>serviço de e-mail</b>. Até lá, a fila é calculada aqui, dá para simular os envios e os botões manuais continuam funcionando.</div>
       </div>
 
-      <div class="bubbles-grid">
-        <div class="bubble reveal">
-          <span class="quote-mark">"</span>
-          Depois eu te pago.
+      <div class="card">
+        <h2>Frequência depois do vencimento</h2>
+        <p class="card-sub">Com que frequência a Sofy volta a falar com quem atrasou. Toque para trocar: a fila de próximos envios recalcula na hora. Sempre no máximo <b style="color:var(--text)">1 SMS + 1 e-mail por cobrança por dia</b>, e para sozinha quando a cobrança é marcada <b style="color:var(--text)">paga</b> ou <b style="color:var(--text)">cancelada</b>.</p>
+        <div class="freq-grid" role="group" aria-label="Frequência de cobrança depois do vencimento">
+          <button type="button" class="freq-card" data-freq="leve" aria-pressed="false">
+            <span class="freq-name">Leve</span>
+            <p>1, 7 e 15 dias depois do vencimento. Depois, a cada 15 dias até pagar, cancelar ou bater o limite.</p>
+          </button>
+          <button type="button" class="freq-card" data-freq="normal" aria-pressed="false">
+            <span class="freq-name">Normal <span class="freq-badge">Padrão</span></span>
+            <p>1, 3, 7 e 15 dias depois do vencimento. Depois, 1 vez por semana até pagar, cancelar ou bater o limite.</p>
+          </button>
+          <button type="button" class="freq-card" data-freq="frequente" aria-pressed="false">
+            <span class="freq-name">Frequente</span>
+            <p>A cada 2 dias na primeira semana (1, 3, 5 e 7 dias). Depois, a cada 3 dias até pagar, cancelar ou bater o limite.</p>
+          </button>
         </div>
-        <div class="bubble reveal reveal-delay-1">
-          <span class="quote-mark">"</span>
-          Me lembra no fim do mês.
-        </div>
-        <div class="bubble reveal reveal-delay-2">
-          <span class="quote-mark">"</span>
-          Quanto mesmo eu estava devendo?
-        </div>
-        <div class="bubble reveal reveal-delay-3">
-          <span class="quote-mark">"</span>
-          Vou pagar semana que vem.
+        <div class="field" style="margin:0;max-width:420px">
+          <label for="regLimite">Parar de cobrar depois de</label>
+          <select id="regLimite">
+            <option value="30">30 dias de atraso</option>
+            <option value="60">60 dias de atraso</option>
+            <option value="90">90 dias de atraso</option>
+            <option value="0">Sem limite (até pagar ou cancelar)</option>
+          </select>
+          <p class="field-hint">O limite vale para os avisos depois do vencimento, em qualquer frequência.</p>
         </div>
       </div>
 
-      <div class="problem-punch reveal">
-        <p>Você trabalha para <span class="g">receber</span>. Não para ficar perseguindo pagamento.</p>
+      <div class="card">
+        <h2>Regras de horário, dias e canais</h2>
+        <p class="card-sub">Nenhum aviso sai de madrugada, no domingo ou em feriado nacional. Se o dia da régua cair num dia proibido, o envio passa para o próximo dia permitido, no horário inicial.</p>
+        <div class="rules-grid">
+          <div class="switch-row">
+            <div><div class="t">E-mail automático</div><div class="d">Liga ou desliga o e-mail para todas as cobranças.</div></div>
+            <label class="switch"><input type="checkbox" id="regEmail" checked><span class="track"></span></label>
+          </div>
+          <div class="switch-row">
+            <div><div class="t">SMS automático</div><div class="d">Liga ou desliga o SMS para todas as cobranças.</div></div>
+            <label class="switch"><input type="checkbox" id="regSms" checked><span class="track"></span></label>
+          </div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="grid2">
+          <div class="field">
+            <label for="regInicio">Enviar a partir das</label>
+            <input id="regInicio" type="time" value="08:00" min="07:00" max="20:00">
+          </div>
+          <div class="field">
+            <label for="regFim">Enviar até às</label>
+            <input id="regFim" type="time" value="20:00" min="08:00" max="21:00">
+          </div>
+        </div>
+        <p class="field-hint" style="margin:-6px 0 16px">Janela padrão segura: <b style="color:var(--green)">08:00 às 20:00</b>. Por segurança, o Cobrefy aceita no máximo das 07:00 às 21:00.</p>
+        <div class="field">
+          <label>Dias permitidos</label>
+          <div class="day-chips" id="regDias">
+            <button type="button" class="day-chip" data-dia="1">Seg</button>
+            <button type="button" class="day-chip" data-dia="2">Ter</button>
+            <button type="button" class="day-chip" data-dia="3">Qua</button>
+            <button type="button" class="day-chip" data-dia="4">Qui</button>
+            <button type="button" class="day-chip" data-dia="5">Sex</button>
+            <button type="button" class="day-chip" data-dia="6">Sáb</button>
+            <button type="button" class="day-chip" disabled title="Domingo nunca recebe cobrança">Dom · nunca</button>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <div class="switch-row">
+            <div><div class="t">Pular feriados nacionais</div><div class="d">Em feriado, o aviso passa para o próximo dia permitido.</div></div>
+            <label class="switch"><input type="checkbox" id="regFeriados" checked><span class="track"></span></label>
+          </div>
+          <div class="switch-row">
+            <div><div class="t">Avisar no dia do vencimento</div><div class="d">Um lembrete no próprio dia, dentro do horário.</div></div>
+            <label class="switch"><input type="checkbox" id="regNoDia" checked><span class="track"></span></label>
+          </div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="field" style="margin:0">
+          <label>Avisos antes do vencimento</label>
+          <div class="check-chips" id="regAntes">
+            <button type="button" class="day-chip" data-antes="7">7 dias antes</button>
+            <button type="button" class="day-chip" data-antes="5">5 dias antes</button>
+            <button type="button" class="day-chip" data-antes="3">3 dias antes</button>
+            <button type="button" class="day-chip" data-antes="1">1 dia antes</button>
+          </div>
+          <p class="field-hint">Padrão: 3 dias e 1 dia antes, no dia do vencimento e depois conforme a frequência escolhida acima. Também valem os canais ligados em cada cobrança, e-mail/celular válidos e o descadastro do cliente (SMS: responder SAIR; e-mail: responder DESCADASTRAR).</p>
+        </div>
       </div>
+
+      <div class="card">
+        <h2>Próxima fila de envios</h2>
+        <p class="card-sub" id="queueSummary">Calculando a fila com as regras acima…</p>
+        <div id="queueList"></div>
+        <div class="queue-actions">
+          <button type="button" class="btn btn-primary btn-auto" id="simulateReadyBtn">Simular envios prontos agora</button>
+          <button type="button" class="btn btn-ghost" id="simulateNextBtn">Simular próximos 5 (teste)</button>
+        </div>
+        <p class="field-hint" style="margin-top:12px">Simulação só registra no histórico abaixo para você conferir a régua — <b style="color:var(--text)">nada é enviado de verdade</b> sem o backend e os provedores conectados.</p>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:6px">
+          <h2>Histórico de envios simulados</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearLogBtn">Limpar histórico</button>
+        </div>
+        <p class="card-sub">Cada simulação fica registrada aqui, com cliente, canal e etapa da régua.</p>
+        <div id="logList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Escolha uma cobrança para ver a prévia</h2>
+        <p class="card-sub">A Sofy chama cada cliente pelo nome cadastrado e cita a sua empresa conectada: <b id="previewEmpresa" style="color:var(--green)">—</b>. O valor, o vencimento e a <b style="color:var(--green)">chave Pix (celular da empresa)</b> entram sozinhos em toda mensagem.</p>
+        <div class="field" style="max-width:520px">
+          <label for="previewSelect">Cobrança</label>
+          <select id="previewSelect"></select>
+        </div>
+        <div class="rules-grid">
+          <div class="switch-row">
+            <div><div class="t">Cliente saiu do SMS (SAIR)</div><div class="d">Se ligar, nenhum SMS entra na fila desta cobrança.</div></div>
+            <label class="switch"><input type="checkbox" id="optOutSms"><span class="track"></span></label>
+          </div>
+          <div class="switch-row">
+            <div><div class="t">Cliente saiu do e-mail</div><div class="d">Descadastro de e-mail: nenhum e-mail entra na fila.</div></div>
+            <label class="switch"><input type="checkbox" id="optOutEmail"><span class="track"></span></label>
+          </div>
+        </div>
+      </div>
+      <div id="automationContent"></div>
     </div>
-  </section>
 
-  <!-- ============================= SOLUÇÃO ============================= -->
-  <section id="solucao">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">A solução</span>
-        <h2 class="section-title">O Cobre fy organiza tudo em um só lugar.</h2>
+
+    <!-- INTEGRAÇÕES -->
+    <div class="view" id="view-integracoes">
+      <div class="topbar">
+        <div><h1>Integrações</h1><p>Conecte a conta da sua empresa para o cliente pagar direto, sem você precisar conferir comprovante.</p></div>
       </div>
-      <div class="solution-grid">
-        <div class="solution-card reveal">
-          <div class="solution-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-          <h3>Clientes</h3>
-          <p>Cadastre e organize as pessoas que precisam pagar.</p>
+
+      <div class="card">
+        <div class="mp-head">
+          <div>
+            <div class="mp-brand">Mercado <span>Pago</span></div>
+            <p class="card-sub" style="margin:8px 0 0;max-width:640px">Cada empresa conecta <b style="color:var(--text)">a própria conta</b> do Mercado Pago. O cliente paga pelo link da cobrança — <b style="color:var(--text)">Pix, boleto ou cartão de crédito</b> — e o dinheiro cai <b style="color:var(--green)">direto na conta Mercado Pago da empresa</b>, descontadas só as taxas do próprio Mercado Pago conforme as condições da conta dela. Não é a conta do Cobrefy nem de outra empresa.</p>
+          </div>
+          <span class="badge b-cancelada" id="mpStatusBadge"><i></i>Desconectado</span>
         </div>
-        <div class="solution-card reveal reveal-delay-1">
-          <div class="solution-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          <h3>Valores a receber</h3>
-          <p>Saiba quanto tem para receber e o que está pendente.</p>
+        <p class="field-hint" id="mpContaInfo" style="margin-top:14px">Nenhuma conta conectada ainda. Ao conectar, na versão real abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.</p>
+        <div class="mp-actions">
+          <button type="button" class="btn btn-mp btn-auto" id="mpConnectBtn">Conectar Mercado Pago</button>
+          <button type="button" class="btn btn-ghost btn-auto hidden" id="mpDisconnectBtn">Desconectar</button>
         </div>
-        <div class="solution-card reveal reveal-delay-2">
-          <div class="solution-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg></div>
-          <h3>Cobranças</h3>
-          <p>Tenha mais organização para acompanhar seus pagamentos.</p>
-        </div>
-        <div class="solution-card reveal reveal-delay-3">
-          <div class="solution-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
-          <h3>Controle</h3>
-          <p>Veja de forma simples quem já pagou e quem ainda está pendente.</p>
-        </div>
+        <p class="field-hint" style="margin-top:12px">Nesta etapa a conexão é <b style="color:var(--text)">simulada</b> para você testar o fluxo inteiro: conectar, gerar link, mandar na mensagem e ver a baixa. Nenhum dinheiro se move no protótipo.</p>
       </div>
-    </div>
-  </section>
 
-  <!-- ============================= FORM COMPACTO (1º ponto de conversão) ============================= -->
-  <section id="waitlist">
-    <div class="wrap">
-      <div class="form-compact reveal">
-        <div id="form-1-default">
-          <h2>Quer ser um dos primeiros a testar o Cobre fy?</h2>
-          <p class="form-sub">Entre para a lista de espera com seu e-mail.</p>
-
-          <form id="waitlist-form-1" class="waitlist-form" action="https://formspree.io/f/mljdjdgp" method="POST">
-            <input type="hidden" name="nome" value="Não informado">
-            <div class="form-row">
-              <div class="field">
-                <label for="email-1">Seu melhor e-mail</label>
-                <input type="email" id="email-1" name="email" placeholder="Seu melhor e-mail" required autocomplete="email">
-              </div>
-              <button type="submit" class="btn btn-primary">
-                Quero acesso antecipado
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
+      <div class="card">
+        <h2>Formas de pagamento do link</h2>
+        <p class="card-sub">O que o cliente pode escolher ao abrir o link de pagamento da cobrança.</p>
+        <div class="switch-row">
+          <div><div class="t">Pix</div><div class="d">Aprovação na hora pelo Mercado Pago, além da chave Pix celular que já vai na mensagem.</div></div>
+          <label class="switch"><input type="checkbox" id="mpPix" checked><span class="track"></span></label>
+        </div>
+        <div class="switch-row">
+          <div><div class="t">Boleto</div><div class="d">O cliente gera o boleto no link e paga no banco ou lotérica. A baixa vem quando o boleto compensa.</div></div>
+          <label class="switch"><input type="checkbox" id="mpBoleto" checked><span class="track"></span></label>
+        </div>
+        <div class="switch-row">
+          <div><div class="t">Cartão de crédito</div><div class="d">O cliente paga com o cartão dele direto no Mercado Pago.</div></div>
+          <label class="switch"><input type="checkbox" id="mpCartao" checked><span class="track"></span></label>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="field" style="margin:0">
+            <label for="mpParcelas">Parcelamento no cartão</label>
+            <select id="mpParcelas">
+              <option value="1">Somente à vista (1x)</option>
+              <option value="3">Em até 3x</option>
+              <option value="6">Em até 6x</option>
+              <option value="12" selected>Em até 12x</option>
+            </select>
+            <p class="field-hint">Vale para os links gerados a partir de agora.</p>
+          </div>
+          <div class="field" style="margin:0">
+            <label>Como fica para o cliente</label>
+            <div class="pay-box" style="margin:0">
+              <div class="pay-title" id="mpMetodosResumo">Pix, boleto ou cartão de crédito (em até 12x)</div>
+              <div class="pay-url" id="mpPreviewTexto">A Sofy manda esse link junto da chave Pix celular da empresa.</div>
             </div>
-          </form>
-          <p class="form-fineprint">Seu e-mail será usado apenas para avisar sobre o lançamento e novidades do Cobre fy.</p>
-        </div>
-
-        <div id="form-1-success" class="form-success" role="status" aria-live="polite">
-          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <h3>Você entrou para a lista!</h3>
-          <p>Em breve enviaremos novidades sobre o lançamento do Cobre fy.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= FEITO PARA VOCÊ ============================= -->
-  <section id="feito-para-voce">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Feito para você</span>
-        <h2 class="section-title">Feito para quem trabalha por conta própria.</h2>
-      </div>
-      <div class="chips-wrap reveal reveal-delay-1">
-        <span class="chip">Prestadores de serviços</span>
-        <span class="chip">Profissionais autônomos</span>
-        <span class="chip">Freelancers</span>
-        <span class="chip">Pequenos negócios</span>
-        <span class="chip">Quem vende por encomenda</span>
-        <span class="chip">Profissionais que trabalham pelo WhatsApp</span>
-      </div>
-      <p class="made-for-msg reveal reveal-delay-2">Se você trabalha por conta própria e precisa controlar quem ainda precisa pagar, o Cobre fy foi pensado para você.</p>
-    </div>
-  </section>
-
-  <!-- ============================= COMO FUNCIONA ============================= -->
-  <section id="como-funciona">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Como funciona</span>
-        <h2 class="section-title">Simples, em três passos.</h2>
-      </div>
-      <div class="steps-wrap">
-        <div class="steps-line" aria-hidden="true"></div>
-        <div class="steps">
-          <div class="step-card reveal">
-            <div class="step-num">01</div>
-            <h3>Cadastre</h3>
-            <p>Registre seus clientes e valores.</p>
-          </div>
-          <div class="step-card reveal reveal-delay-1">
-            <div class="step-num">02</div>
-            <h3>Organize</h3>
-            <p>Tenha uma visão clara do que está pendente e do que já foi recebido.</p>
-          </div>
-          <div class="step-card reveal reveal-delay-2">
-            <div class="step-num">03</div>
-            <h3>Receba</h3>
-            <p>Tenha mais controle sobre seus recebimentos.</p>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= CTA INTERMEDIÁRIO ============================= -->
-  <section class="cta-mid">
-    <div class="wrap">
-      <h2 class="reveal">Menos tempo cobrando. Mais tempo trabalhando.</h2>
-      <p class="reveal reveal-delay-1">Entre na lista de espera e acompanhe o lançamento do Cobre fy.</p>
-      <a href="#waitlist-final" class="btn btn-primary reveal reveal-delay-2">
-        Quero entrar
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
-  </section>
-
-  <!-- ============================= CTA FINAL / FORM GRANDE ============================= -->
-  <section class="cta-final" id="waitlist-final">
-    <div class="wrap">
-      <div class="final-panel reveal">
-        <div id="form-2-default">
-          <h2>Seu trabalho já dá trabalho suficiente.</h2>
-          <p class="final-sub">Deixe a organização das suas cobranças mais simples com o Cobre fy.</p>
-
-          <form id="waitlist-form-2" class="waitlist-form" action="https://formspree.io/f/mljdjdgp" method="POST">
-            <input type="hidden" name="nome" value="Não informado">
-            <div class="form-row">
-              <div class="field">
-                <label for="email-2">Seu melhor e-mail</label>
-                <input type="email" id="email-2" name="email" placeholder="Seu melhor e-mail" required autocomplete="email">
-              </div>
-              <button type="submit" class="btn btn-primary">
-                Entrar na lista de espera
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </div>
-          </form>
-          <p class="form-fineprint">Seu e-mail será usado apenas para avisar sobre o lançamento e novidades do Cobre fy.</p>
-        </div>
-
-        <div id="form-2-success" class="form-success" role="status" aria-live="polite">
-          <div class="check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <h3>Você entrou para a lista!</h3>
-          <p>Em breve enviaremos novidades sobre o lançamento do Cobre fy.</p>
+        <div style="height:14px"></div>
+        <div class="switch-row" style="margin:0">
+          <div><div class="t">Baixa automática ao aprovar</div><div class="d">Quando o pagamento aprovar no Mercado Pago, a cobrança é marcada <b style="color:var(--green)">Paga</b> sozinha e a régua de SMS/e-mail para na hora. Se desligar, o pagamento aparece como aprovado e você dá a baixa manualmente.</div></div>
+          <label class="switch"><input type="checkbox" id="mpBaixa" checked><span class="track"></span></label>
         </div>
       </div>
-    </div>
-  </section>
 
-</main>
-
-<!-- ============================= FOOTER ============================= -->
-<footer>
-  <div class="wrap">
-    <div class="footer-top">
-      <div>
-        <div class="logo">Cobre<span class="fy"> fy</span></div>
-        <p class="footer-tag">Simplificando suas cobranças.</p>
+      <div class="timeline">
+        <div class="step"><div class="when">Passo 1</div><h3>Empresa conecta a conta dela</h3><p>Em Integrações, a empresa autoriza a própria conta do Mercado Pago. O dinheiro das cobranças dela cai direto nessa conta.</p></div>
+        <div class="step"><div class="when">Passo 2</div><h3>Gera o link na cobrança</h3><p>Em cada cobrança, toque em <b style="color:var(--text)">Gerar link de pagamento</b>. O link entra sozinho na mensagem da Sofy, junto da chave Pix celular.</p></div>
+        <div class="step"><div class="when">Passo 3</div><h3>Cliente paga e dá baixa</h3><p>O cliente escolhe Pix, boleto ou cartão no link. Ao aprovar, o status muda de <b style="color:var(--text)">Aguardando pagamento</b> para <b style="color:var(--green)">Pago</b> e a cobrança baixa automaticamente.</p></div>
       </div>
-      <nav class="footer-links" aria-label="Links do rodapé">
-        <a href="#como-funciona">Como funciona</a>
-        <a href="#solucao">Solução</a>
-        <a href="#waitlist">Lista de espera</a>
-      </nav>
+
+      <div class="card">
+        <h2>Para ligar de verdade (produção)</h2>
+        <p class="card-sub">O que a integração real exige — é assim que ela deve ser construída, sem atalho inseguro:</p>
+        <ul class="secure-list">
+          <li><b>Backend seguro com OAuth do Mercado Pago:</b> o botão “Conectar” leva a empresa ao login oficial do Mercado Pago, onde ela autoriza o Cobrefy. <b>Nunca pedir senha do banco</b> nem senha do Mercado Pago dentro do Cobrefy.</li>
+          <li><b>Tokens só no servidor:</b> os tokens de acesso e renovação de cada empresa ficam guardados criptografados no backend — <b>nunca no navegador</b> em produção.</li>
+          <li><b>Criação via API:</b> para cada cobrança, o backend cria a preferência/pagamento na API do Mercado Pago com valor, vencimento, Pix/boleto/cartão, parcelamento e a referência da cobrança, e devolve o link oficial para a mensagem da Sofy.</li>
+          <li><b>Webhook de confirmação:</b> o Mercado Pago avisa o backend quando o pagamento aprova, expira ou é cancelado. O backend valida a assinatura do aviso, confere o pagamento na API e só então baixa a cobrança e para a régua de SMS/e-mail.</li>
+          <li><b>Status honesto até confirmar:</b> enquanto não aprovar, a cobrança fica <b>Aguardando pagamento</b> — boleto, por exemplo, só baixa depois da compensação.</li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 Cobre fy. Todos os direitos reservados.</span>
-      <span>Desenvolvido por LH Mobile</span>
+
+    <!-- RELATÓRIOS -->
+    <div class="view" id="view-relatorios">
+      <div class="topbar">
+        <div><h1>Relatórios</h1><p>Um resumo simples de como estão suas cobranças.</p></div>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button data-view="painel" class="active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</button>
+    <button data-view="cobrancas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>Cobranças</button>
+    <button data-view="nova"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nova</button>
+    <button data-view="automacoes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>Automação</button>
+    <button data-view="integracoes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 5.93"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07L13 18.07"/></svg>Integrações</button>
+    <button data-view="relatorios"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Relatórios</button>
+  </nav>
+</section>
+
+<!-- MODAL -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="modalTitle">Confirmar</h3>
+    <p id="modalText"></p>
+    <div class="row">
+      <button class="btn btn-ghost" id="modalCancel">Voltar</button>
+      <button class="btn btn-danger" id="modalConfirm">Confirmar</button>
     </div>
   </div>
-</footer>
-
-<!-- ============================= STICKY MOBILE CTA ============================= -->
-<div class="sticky-cta" id="sticky-cta">
-  <a href="#waitlist">
-    Quero entrar na lista de espera
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-  </a>
 </div>
+<!-- CALENDÁRIO COM LÁPIS -->
+<div class="picker-back" id="pickerBack">
+  <div class="picker" role="dialog" aria-modal="true" aria-labelledby="pickerLabel" id="pickerDialog" tabindex="-1">
+    <div class="picker-label" id="pickerLabel">Selecionar data</div>
+    <div class="picker-head">
+      <div class="picker-big" id="pickerBig">—</div>
+      <button type="button" class="picker-icon-btn" id="pickerModeBtn" aria-label="Digitar a data manualmente" title="Digitar a data manualmente"></button>
+    </div>
+
+    <div id="pickerCalendar">
+      <div class="picker-monthrow">
+        <button type="button" class="picker-month" id="pickerMonthBtn" aria-expanded="false" aria-label="Escolher mês e ano">
+          <span id="pickerMonthLabel">—</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="picker-nav">
+          <button type="button" id="pickerPrev" aria-label="Mês anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
+          <button type="button" id="pickerNext" aria-label="Próximo mês"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+        </div>
+      </div>
+      <div class="picker-jump hidden" id="pickerJump">
+        <select id="pickerMonthSel" aria-label="Mês"></select>
+        <input id="pickerYearInput" type="number" inputmode="numeric" min="1900" max="2100" aria-label="Ano">
+      </div>
+      <div class="picker-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+
+    <div id="pickerManual" class="hidden">
+      <label class="picker-manual-label" for="pickerManualInput">Data</label>
+      <input class="picker-manual-input" id="pickerManualInput" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10">
+      <div class="picker-hint">Digite dia, mês e ano. Exemplo: 05/01/2027.</div>
+      <div class="picker-error hidden" id="pickerError" role="alert"></div>
+    </div>
+
+    <div class="picker-actions">
+      <button type="button" id="pickerCancel">Cancelar</button>
+      <button type="button" id="pickerOk">OK</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-/* =========================================================================
-   JAVASCRIPT
-   ========================================================================= */
-
-// --- Header glass effect on scroll ---
 (function(){
-  var header = document.getElementById('site-header');
-  function onScroll(){
-    if(window.scrollY > 12){ header.classList.add('scrolled'); }
-    else{ header.classList.remove('scrolled'); }
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* ---------- storage ---------- */
+var K={conta:"cobrefy_conta",sessao:"cobrefy_sessao",cobrancas:"cobrefy_cobrancas",regras:"cobrefy_regras",log:"cobrefy_envios_log",mp:"cobrefy_integracao_mp"};
+function load(key,fallback){try{var v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}).replace(/\u00a0/g," ")}
+function iso(d){var p=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function todayISO(){return iso(new Date())}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function fmtDate(s){if(!s)return"—";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function firstName(n){return String(n||"").trim().split(/\s+/)[0]||""}
+function onlyDigits(s){return String(s||"").replace(/\D/g,"")}
+function phoneBR(s){var d=onlyDigits(s);if(d.length===10||d.length===11)d="55"+d;return d}
+function maskPhone(v){var d=onlyDigits(v).slice(0,11);if(d.length>6)return"("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);if(d.length>2)return"("+d.slice(0,2)+") "+d.slice(2);if(d.length>0)return"("+d;return d}
+function plural(n,one,many){return n+" "+(n===1?one:many)}
+function celularDigits(s){var d=onlyDigits(s);if(d.length===13&&d.slice(0,2)==="55")d=d.slice(2);return d}
+function isCelularValido(s){return /^[1-9][1-9]9\d{8}$/.test(celularDigits(s))}
+function fmtCelular(s){return maskPhone(celularDigits(s))}
+
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
+
+/* ---------- state ---------- */
+var conta=load(K.conta,null);
+var sessao=load(K.sessao,null);
+var cobrancas=load(K.cobrancas,null);
+var editingId=null, currentFilter="todas", searchTerm="", previewMomento=null;
+
+function seed(){
+  return [
+    {id:"ex1",exemplo:true,nome:"Maria Silva",telefone:"(47) 98888-1234",email:"maria.silva@email.com",documento:"",descricao:"Compra no fiado",valor:450,vencimento:addDays(0),pix:"",canais:{email:true,sms:false},lembretes:{antes:3,dia:true,depois:1},status:"pendente",pagaEm:null,criadoEm:todayISO()},
+    {id:"ex2",exemplo:true,nome:"João Pereira",telefone:"(47) 97777-5678",email:"joao.pereira@email.com",documento:"",descricao:"Serviço de manutenção",valor:1200,vencimento:addDays(4),pix:"",canais:{email:true,sms:true},lembretes:{antes:3,dia:true,depois:3},status:"pendente",pagaEm:null,criadoEm:todayISO()},
+    {id:"ex3",exemplo:true,nome:"Ana Costa",telefone:"(41) 96666-9012",email:"ana.costa@email.com",documento:"",descricao:"Mensalidade do plano",valor:189.9,vencimento:addDays(-5),pix:"",canais:{email:false,sms:true},lembretes:{antes:1,dia:true,depois:1},status:"pendente",pagaEm:null,criadoEm:todayISO()},
+    {id:"ex4",exemplo:true,nome:"Carlos Mendes",telefone:"(47) 95555-3456",email:"carlos.mendes@email.com",documento:"",descricao:"Pedido nº 128",valor:760,vencimento:addDays(-2),pix:"",canais:{email:true,sms:false},lembretes:{antes:3,dia:true,depois:1},status:"paga",pagaEm:todayISO(),criadoEm:todayISO()}
+  ];
+}
+if(!cobrancas){cobrancas=seed();save(K.cobrancas,cobrancas)}
+/* migra dados antigos: telefone vira contato/SMS, canal WhatsApp sai */
+if(conta&&conta.whatsapp&&!conta.telefone){conta.telefone=conta.whatsapp;delete conta.whatsapp;save(K.conta,conta)}
+if(conta&&conta.email==="demo@cobrefy.com.br"&&!isCelularValido(conta.telefone)){conta.telefone="(47) 99999-9999";save(K.conta,conta)}
+cobrancas.forEach(function(c){
+  if(c.whatsapp&&!c.telefone)c.telefone=c.whatsapp;
+  delete c.whatsapp;
+  c.canais=c.canais||{};
+  delete c.canais.whatsapp;
+  if(!c.canais.email&&!c.canais.sms){if(c.email)c.canais.email=true;else if(c.telefone)c.canais.sms=true}
+});
+persistChargesSoon();
+function persistChargesSoon(){save(K.cobrancas,cobrancas)}
+function persistCharges(){save(K.cobrancas,cobrancas)}
+
+/* ---------- regras automáticas (régua SMS/e-mail) ---------- */
+var REGRAS_PADRAO={email:true,sms:true,inicio:"08:00",fim:"20:00",dias:[1,2,3,4,5,6],pularFeriados:true,antes:[3,1],noDia:true,frequencia:"normal",limiteDias:60};
+var regras=Object.assign({},REGRAS_PADRAO,load(K.regras,null)||{});
+if(!Array.isArray(regras.dias)||!regras.dias.length)regras.dias=REGRAS_PADRAO.dias.slice();
+if(!Array.isArray(regras.antes))regras.antes=REGRAS_PADRAO.antes.slice();
+if(["leve","normal","frequente"].indexOf(regras.frequencia)===-1)regras.frequencia="normal";
+var enviosLog=load(K.log,null);
+if(!Array.isArray(enviosLog))enviosLog=[];
+function persistRegras(){save(K.regras,regras)}
+function persistLog(){save(K.log,enviosLog)}
+
+/* ---------- integração Mercado Pago (simulada no protótipo) ----------
+   Cada empresa conecta a própria conta; o dinheiro cai direto nela.
+   Em produção isto exige backend seguro: OAuth do Mercado Pago, tokens
+   guardados criptografados no servidor (nunca no navegador), criação de
+   preferência/pagamento via API e webhook para confirmar e baixar a
+   cobrança. Aqui guardamos só preferências — nenhum token, nenhuma senha. */
+var MP_PADRAO={conectado:false,pix:true,boleto:true,cartao:true,parcelas:12,baixaAutomatica:true,conectadoEm:null};
+var integracaoMP=Object.assign({},MP_PADRAO,load(K.mp,null)||{});
+if([1,3,6,12].indexOf(integracaoMP.parcelas)===-1)integracaoMP.parcelas=12;
+function persistMP(){save(K.mp,integracaoMP)}
+function metodosMP(){
+  var m=[];
+  if(integracaoMP.pix)m.push("Pix");
+  if(integracaoMP.boleto)m.push("boleto");
+  if(integracaoMP.cartao)m.push("cartão de crédito");
+  return m;
+}
+function metodosMPTexto(){
+  var m=metodosMP();
+  if(!m.length)return "nenhuma forma de pagamento ligada";
+  var t=m.length===1?m[0]:m.slice(0,-1).join(", ")+" ou "+m[m.length-1];
+  if(integracaoMP.cartao&&integracaoMP.parcelas>1)t+=" (em até "+integracaoMP.parcelas+"x no cartão)";
+  return t;
+}
+function statusPagamento(c){
+  if(!c.mpLink)return null;
+  if(c.status==="paga"||c.mpStatus==="pago")return "pago";
+  return "aguardando";
+}
+var FREQ_LABEL={leve:"Leve",normal:"Normal",frequente:"Frequente"};
+var FREQ_RESUMO={
+  leve:"1, 7 e 15 dias depois, depois a cada 15 dias",
+  normal:"1, 3, 7 e 15 dias depois, depois 1 vez por semana",
+  frequente:"a cada 2 dias na primeira semana (1, 3, 5 e 7), depois a cada 3 dias"
+};
+function offsetsDepois(){
+  var limite=regras.limiteDias>0?regras.limiteDias:180,out=[],d;
+  if(regras.frequencia==="leve"){
+    [1,7,15].forEach(function(n){if(n<=limite)out.push(n)});
+    for(d=30;d<=limite;d+=15)out.push(d);
+  }else if(regras.frequencia==="frequente"){
+    for(d=1;d<=7&&d<=limite;d+=2)out.push(d);
+    for(d=10;d<=limite;d+=3)out.push(d);
+  }else{
+    [1,3,7,15].forEach(function(n){if(n<=limite)out.push(n)});
+    for(d=22;d<=limite;d+=7)out.push(d);
   }
-  window.addEventListener('scroll', onScroll, { passive:true });
-  onScroll();
-})();
-
-// --- Scroll reveal ---
-(function(){
-  var revealEls = document.querySelectorAll('.reveal');
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        entry.target.classList.add('in');
-        io.unobserve(entry.target);
+  return out;
+}
+function etapasDaRegua(c){
+  var etapas=[];
+  if(c.lembretes&&c.lembretes.antes>0){
+    regras.antes.slice().sort(function(a,b){return b-a}).forEach(function(n){
+      etapas.push({offset:-n,momento:"antes",label:plural(n,"dia antes","dias antes")+" do vencimento"});
+    });
+  }
+  if(regras.noDia&&(!c.lembretes||c.lembretes.dia)){
+    etapas.push({offset:0,momento:"dia",label:"No dia do vencimento"});
+  }
+  if(!c.lembretes||c.lembretes.depois>0){
+    offsetsDepois().forEach(function(n){
+      etapas.push({offset:n,momento:"depois",label:plural(n,"dia depois","dias depois")+" do vencimento"});
+    });
+  }
+  return etapas;
+}
+/* feriados nacionais: fixos + móveis (Carnaval, Sexta-feira Santa, Corpus Christi) */
+function pascoa(ano){
+  var a=ano%19,b=Math.floor(ano/100),c=ano%100,d=Math.floor(b/4),e=b%4,
+      f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+      i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+      mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;
+  return new Date(ano,mes-1,dia);
+}
+var feriadosCache={};
+function ehFeriado(isoStr){
+  var ano=parseInt(isoStr.slice(0,4),10);
+  if(!feriadosCache[ano]){
+    var set={},p=function(n){return String(n).padStart(2,"0")};
+    [[1,1],[4,21],[5,1],[9,7],[10,12],[11,2],[11,15],[11,20],[12,25]].forEach(function(md){
+      set[ano+"-"+p(md[0])+"-"+p(md[1])]=true;
+    });
+    var base=pascoa(ano);
+    [-48,-47,-2,60].forEach(function(n){
+      var d=new Date(base);d.setDate(d.getDate()+n);set[iso(d)]=true;
+    });
+    feriadosCache[ano]=set;
+  }
+  return !!feriadosCache[ano][isoStr];
+}
+function diaPermitido(isoStr){
+  var dow=new Date(isoStr+"T12:00:00").getDay();
+  if(dow===0)return false; /* domingo nunca */
+  if(regras.dias.indexOf(dow)===-1)return false;
+  if(regras.pularFeriados&&ehFeriado(isoStr))return false;
+  return true;
+}
+function proximoDiaPermitido(isoStr){
+  var d=new Date(isoStr+"T12:00:00"),guard=0;
+  while(!diaPermitido(iso(d))&&guard<370){d.setDate(d.getDate()+1);guard++}
+  return iso(d);
+}
+function minutos(hhmm){var p=String(hhmm||"08:00").split(":");return (+p[0])*60+(+p[1]||0)}
+function fmtHora(min){var p=function(n){return String(n).padStart(2,"0")};return p(Math.floor(min/60))+":"+p(min%60)}
+function jaSimulado(cobrancaId,canal,offset){
+  return enviosLog.some(function(l){return l.cobrancaId===cobrancaId&&l.canal===canal&&l.offset===offset});
+}
+function motivoBloqueio(c,canal){
+  if(canal==="email"){
+    if(!regras.email)return "E-mail automático desligado nas regras";
+    if(!c.canais.email)return "E-mail desligado nesta cobrança";
+    if(c.optOutEmail)return "Cliente pediu descadastro do e-mail";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email||""))return "E-mail do cliente inválido ou vazio";
+  }else{
+    if(!regras.sms)return "SMS automático desligado nas regras";
+    if(!c.canais.sms)return "SMS desligado nesta cobrança";
+    if(c.optOutSms)return "Cliente respondeu SAIR no SMS";
+    if(!isCelularValido(c.telefone||""))return "Celular do cliente inválido ou vazio";
+  }
+  return "";
+}
+/* Monta a fila: só cobranças em aberto (paga/cancelada param sozinhas),
+   no máximo 1 SMS + 1 e-mail por cobrança por dia, sempre dentro da
+   janela de horário e em dia permitido. */
+function montarFila(){
+  var agora=new Date(),hoje=todayISO(),agoraMin=agora.getHours()*60+agora.getMinutes();
+  var ini=minutos(regras.inicio),fim=minutos(regras.fim);
+  var itens=[],bloqueados=[];
+  cobrancas.forEach(function(c){
+    var s=statusOf(c);
+    if(s==="paga"||s==="cancelada")return;
+    var etapas=etapasDaRegua(c);
+    ["email","sms"].forEach(function(canal){
+      var motivo=motivoBloqueio(c,canal);
+      var pendentes=etapas.filter(function(et){return !jaSimulado(c.id,canal,et.offset)});
+      if(motivo){
+        var prox=pendentes.filter(function(et){return addDaysTo(c.vencimento,et.offset)>=addDaysTo(hoje,-1)})[0]||pendentes[0];
+        if(prox)bloqueados.push({cobranca:c,canal:canal,etapa:prox,data:proximoDiaPermitido(addDaysTo(c.vencimento,prox.offset)),hora:ini,status:"bloqueado",motivo:motivo});
+        return;
       }
-    });
-  }, { threshold:0.15, rootMargin:'0px 0px -40px 0px' });
-  revealEls.forEach(function(el){ io.observe(el); });
-
-  // Reveal hero immediately so first screen doesn't wait on scroll
-  document.querySelectorAll('.hero .reveal').forEach(function(el){ el.classList.add('in'); });
-})();
-
-// --- Sticky mobile CTA: show after leaving hero, hide near waitlist sections and footer ---
-(function(){
-  var stickyCta = document.getElementById('sticky-cta');
-  var hero = document.querySelector('.hero');
-  var hideZones = document.querySelectorAll('#waitlist, #waitlist-final, footer');
-  if(!stickyCta || !hero) return;
-
-  var pastHero = false;
-
-  var heroObs = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      update();
-    });
-  }, { threshold:0 });
-  heroObs.observe(hero);
-
-  var zoneObs = new IntersectionObserver(function(){
-    update();
-  }, { threshold:0 });
-  hideZones.forEach(function(zone){ zoneObs.observe(zone); });
-
-  function anyZoneVisible(){
-    var visible = false;
-    hideZones.forEach(function(zone){
-      var rect = zone.getBoundingClientRect();
-      if(rect.top < window.innerHeight && rect.bottom > 0){ visible = true; }
-    });
-    return visible;
-  }
-
-  function update(){
-    if(pastHero && !anyZoneVisible()){ stickyCta.classList.add('show'); }
-    else{ stickyCta.classList.remove('show'); }
-  }
-})();
-
-// --- Waitlist forms: submit via fetch to Formspree, show elegant success state ---
-(function(){
-  var forms = document.querySelectorAll('.waitlist-form');
-  forms.forEach(function(form){
-    form.addEventListener('submit', function(e){
-      e.preventDefault();
-      var submitBtn = form.querySelector('button[type="submit"]');
-      var originalHTML = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.style.opacity = '0.7';
-
-      var data = new FormData(form);
-      var isForm1 = form.id === 'waitlist-form-1';
-      var defaultBlock = document.getElementById(isForm1 ? 'form-1-default' : 'form-2-default');
-      var successBlock = document.getElementById(isForm1 ? 'form-1-success' : 'form-2-success');
-
-      fetch(form.action, {
-        method: 'POST',
-        body: data,
-        headers: { 'Accept': 'application/json' }
-      }).then(function(response){
-        if(response.ok){
-          defaultBlock.style.display = 'none';
-          successBlock.classList.add('show');
-        } else {
-          submitBtn.disabled = false;
-          submitBtn.style.opacity = '1';
-          submitBtn.innerHTML = originalHTML;
-          form.submit();
+      var porDia={};
+      pendentes.forEach(function(et){
+        var dataBase=addDaysTo(c.vencimento,et.offset);
+        var data=proximoDiaPermitido(dataBase),hora=ini;
+        if(data<hoje||(data===hoje&&agoraMin>=fim)){
+          /* etapa atrasada ou janela de hoje já fechou: vai para o próximo horário permitido */
+          data=proximoDiaPermitido(hoje);
+          if(data===hoje&&agoraMin>=fim)data=proximoDiaPermitido(addDaysTo(hoje,1));
+          hora=data===hoje?Math.max(ini,agoraMin):ini;
+        }else if(data===hoje){
+          hora=Math.max(ini,agoraMin);
         }
-      }).catch(function(){
-        submitBtn.disabled = false;
-        submitBtn.style.opacity = '1';
-        submitBtn.innerHTML = originalHTML;
-        form.submit();
+        var chave=c.id+"|"+canal+"|"+data;
+        if(!porDia[chave]||et.offset>porDia[chave].etapa.offset){
+          porDia[chave]={cobranca:c,canal:canal,etapa:et,data:data,hora:hora,
+            status:data===hoje&&agoraMin>=ini&&agoraMin<fim?"pronto":"agendado",motivo:""};
+        }
       });
+      Object.keys(porDia).forEach(function(k){itens.push(porDia[k])});
     });
   });
+  var ordena=function(a,b){return a.data===b.data?(a.hora-b.hora):(a.data<b.data?-1:1)};
+  itens.sort(ordena);bloqueados.sort(ordena);
+  return{itens:itens,bloqueados:bloqueados};
+}
+function renderRegras(){
+  $$("[data-freq]").forEach(function(b){
+    var on=b.dataset.freq===regras.frequencia;
+    b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));
+  });
+  $("#regLimite").value=String(regras.limiteDias);
+  $("#regEmail").checked=!!regras.email;
+  $("#regSms").checked=!!regras.sms;
+  $("#regInicio").value=regras.inicio;
+  $("#regFim").value=regras.fim;
+  $("#regFeriados").checked=!!regras.pularFeriados;
+  $("#regNoDia").checked=!!regras.noDia;
+  $$("#regDias [data-dia]").forEach(function(b){
+    b.classList.toggle("active",regras.dias.indexOf(parseInt(b.dataset.dia,10))!==-1);
+  });
+  $$("#regAntes [data-antes]").forEach(function(b){
+    b.classList.toggle("active",regras.antes.indexOf(parseInt(b.dataset.antes,10))!==-1);
+  });
+}
+function queueItemHtml(item){
+  var c=item.cobranca,canalLabel=item.canal==="email"?"E-mail":"SMS";
+  var statusLabel={pronto:"Pronto agora",agendado:"Agendado",bloqueado:"Bloqueado"}[item.status];
+  var h='<div class="queue-item"><span class="q-ic '+(item.canal==="email"?"q-mail":"q-sms")+'">'+canalLabel+'</span>';
+  h+='<div class="q-main"><div class="q-title">'+esc(c.nome)+" · "+money(c.valor)+"</div>";
+  h+='<div class="q-sub">'+esc(item.etapa.label)+" · vence "+fmtDate(c.vencimento)+"</div>";
+  h+='<div class="q-sub">Previsto: <b style="color:var(--text)">'+fmtDate(item.data)+" às "+fmtHora(item.hora)+"</b>"
+    +(item.motivo?' · <span style="color:#ffb3ab">'+esc(item.motivo)+"</span>":"")+"</div></div>";
+  h+='<span class="q-status q-'+item.status+'">'+statusLabel+"</span></div>";
+  return h;
+}
+function renderFilaELog(){
+  renderRegras();
+  var fila=montarFila();
+  var prontos=fila.itens.filter(function(i){return i.status==="pronto"}).length;
+  var limiteTxt=regras.limiteDias>0?("até "+regras.limiteDias+" dias de atraso"):"sem limite de dias";
+  $("#queueSummary").innerHTML="Frequência <b style=\"color:var(--green)\">"+FREQ_LABEL[regras.frequencia]+"</b> ("+FREQ_RESUMO[regras.frequencia]+", "+limiteTxt+"), das <b style=\"color:var(--text)\">"+esc(regras.inicio)+" às "+esc(regras.fim)+"</b>, de segunda a sábado"+(regras.pularFeriados?", pulando feriados":"")+". "
+    +plural(fila.itens.length,"envio na fila","envios na fila")
+    +(prontos?" · "+plural(prontos,"pronto","prontos")+" para agora":"")
+    +(fila.bloqueados.length?" · "+plural(fila.bloqueados.length,"bloqueado","bloqueados")+" (veja o motivo)":"")
+    +". Cobrança paga ou cancelada sai da fila na hora.";
+  var mostrar=fila.itens.slice(0,20);
+  var h=mostrar.map(queueItemHtml).join("");
+  if(fila.itens.length>mostrar.length)h+='<p class="field-hint">Mostrando os próximos '+mostrar.length+" de "+fila.itens.length+" envios calculados.</p>";
+  if(fila.bloqueados.length){
+    h+='<div style="height:8px"></div><h3 style="margin:6px 0 12px;font-size:1rem">Bloqueados pelas regras</h3>';
+    h+=fila.bloqueados.slice(0,10).map(queueItemHtml).join("");
+  }
+  $("#queueList").innerHTML=h||'<div class="empty"><div class="big">Fila vazia</div>Nenhum envio calculado: cadastre uma cobrança em aberto ou revise as regras acima.</div>';
+  $("#logList").innerHTML=enviosLog.length?enviosLog.slice(0,30).map(function(l){
+    var quando=new Date(l.quando);
+    var qTxt=fmtDate(iso(quando))+" às "+fmtHora(quando.getHours()*60+quando.getMinutes());
+    return '<div class="log-item"><div><b>'+esc(l.cliente)+"</b> · "+(l.canal==="email"?"E-mail":"SMS")
+      +'<div class="log-sub">'+esc(l.etapaLabel)+" · simulado em "+qTxt+"</div></div>"
+      +'<span class="q-status q-simulado">Simulado — não enviado</span></div>';
+  }).join(""):'<div class="empty"><div class="big">Nenhuma simulação ainda</div>Use os botões da fila acima para registrar envios simulados e conferir a régua.</div>';
+}
+function simular(itens){
+  if(!itens.length)return false;
+  var agora=new Date().toISOString();
+  itens.forEach(function(item){
+    enviosLog.unshift({id:"log"+Date.now()+Math.random().toString(36).slice(2,7),
+      cobrancaId:item.cobranca.id,cliente:item.cobranca.nome,canal:item.canal,
+      offset:item.etapa.offset,etapaLabel:item.etapa.label,quando:agora});
+  });
+  persistLog();renderAll();
+  return true;
+}
+
+/* ---------- status ---------- */
+function statusOf(c){
+  if(c.status==="paga")return"paga";
+  if(c.status==="cancelada")return"cancelada";
+  if(c.vencimento<todayISO())return"vencida";
+  if(c.vencimento===todayISO())return"hoje";
+  return"pendente";
+}
+var STATUS_LABEL={pendente:"Pendente",hoje:"Vence hoje",vencida:"Vencida",paga:"Paga",cancelada:"Cancelada"};
+function badge(c){var s=statusOf(c);return '<span class="badge b-'+s+'"><i></i>'+STATUS_LABEL[s]+"</span>"}
+function vencText(c){
+  var s=statusOf(c);
+  if(s==="paga")return "Paga em "+fmtDate(c.pagaEm||c.vencimento);
+  if(s==="cancelada")return "Cancelada · vencia "+fmtDate(c.vencimento);
+  if(s==="hoje")return "Vence hoje, "+fmtDate(c.vencimento);
+  var diff=Math.round((new Date(c.vencimento+"T12:00:00")-new Date(todayISO()+"T12:00:00"))/86400000);
+  if(diff>0)return "Vence em "+fmtDate(c.vencimento)+" · "+plural(diff,"dia","dias");
+  return "Venceu em "+fmtDate(c.vencimento)+" · "+plural(-diff,"dia","dias")+" de atraso";
+}
+
+/* ---------- messages ---------- */
+function empresaNome(){return conta?conta.empresa:"Cobrefy"}
+function pixEmpresaNumero(){return conta&&isCelularValido(conta.telefone)?fmtCelular(conta.telefone):""}
+function pixLinha(){
+  var num=pixEmpresaNumero();
+  return "Para pagar, a chave Pix é o celular da "+empresaNome()+": "+(num||"cadastre o celular da empresa no Cobrefy")+".";
+}
+function linkPagamentoDe(c){
+  if(c.mpLink)return c.mpLink;
+  if(c.linkPagamento)return c.linkPagamento;
+  if(c.pix&&/^https?:\/\//i.test(c.pix))return c.pix;
+  return "";
+}
+function linhaPagamento(c){
+  if(c.mpLink)return "Pague direto pelo Mercado Pago ("+(c.mpMetodos||metodosMPTexto())+"): "+c.mpLink;
+  var link=linkPagamentoDe(c);
+  return link?"Se preferir, pague pelo link: "+link:"";
+}
+function momentoDe(c){
+  var s=statusOf(c);
+  if(s==="vencida")return"depois";
+  if(s==="hoje")return"dia";
+  return"antes";
+}
+function diasDeAtraso(c){
+  return Math.max(0,Math.round((new Date(todayISO()+"T12:00:00")-new Date(c.vencimento+"T12:00:00"))/86400000));
+}
+function fmtDateShort(s){if(!s)return"—";var p=s.split("-");return p[2]+"/"+p[1]}
+function trechoVencimento(c,momento){
+  if(momento==="dia")return "que vence hoje, "+fmtDateShort(c.vencimento);
+  if(momento==="depois")return "vencida em "+fmtDateShort(c.vencimento);
+  return "que vence em "+fmtDateShort(c.vencimento);
+}
+function msgEmailSubject(c,momento){
+  momento=momento||momentoDe(c);
+  var nome=firstName(c.nome),empresa=empresaNome();
+  if(momento==="dia")return "Olá, "+nome+"! Sua cobrança da "+empresa+" vence hoje 💚";
+  if(momento==="depois")return "Olá, "+nome+"! Posso te ajudar com a cobrança da "+empresa+"? 💚";
+  return "Olá, "+nome+"! Lembrete da sua cobrança da "+empresa+" 💚";
+}
+/* Modelo da Sofy: nome do cliente cadastrado + empresa logada entram sozinhos.
+   Ex.: "Olá, Ana! Tudo bem? 😊 Sou a Sofy, da Cobrefy. Passando para lembrar
+   da sua cobrança de R$ 189,90 referente à JF Supermercados, vencida em 24/12.
+   Posso te ajudar a regularizar? Se já pagou, me avisa por aqui! 💚" */
+function msgSofy(c,momento){
+  momento=momento||momentoDe(c);
+  var nome=firstName(c.nome),empresa=empresaNome();
+  return "Olá, "+nome+"! Tudo bem? 😊 Sou a Sofy, da Cobrefy. "
+    +"Passando para lembrar da sua cobrança de "+money(c.valor)
+    +" referente à "+empresa+", "+trechoVencimento(c,momento)+".";
+}
+function msgFecho(){return "Posso te ajudar a regularizar? Se já pagou, me avisa por aqui! 💚"}
+function msgEmail(c,momento){
+  var t=msgSofy(c,momento);
+  var extras=[];
+  if(c.descricao)extras.push("Referente a: "+c.descricao+".");
+  extras.push(pixLinha());
+  var linha=linhaPagamento(c);
+  if(linha)extras.push(linha);
+  t+="\n\n"+extras.join("\n");
+  t+="\n\n"+msgFecho();
+  t+="\n\nPara não receber e-mails de cobrança, responda com DESCADASTRAR.";
+  return t;
+}
+function msgSms(c,momento){
+  var t=msgSofy(c,momento)+" "+pixLinha();
+  var linha=linhaPagamento(c);
+  if(linha)t+=" "+linha;
+  t+=" "+msgFecho();
+  t+=" Para não receber, responda SAIR.";
+  return t;
+}
+function mailLink(c,momento){return "mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent(msgEmailSubject(c,momento))+"&body="+encodeURIComponent(msgEmail(c,momento))}
+function smsLink(c,momento){return "sms:+"+phoneBR(c.telefone)+"?&body="+encodeURIComponent(msgSms(c,momento))}
+
+/* ---------- auth ---------- */
+function authError(msg){var e=$("#authError");if(msg){e.textContent=msg;e.classList.remove("hidden")}else e.classList.add("hidden")}
+function authOk(msg){var e=$("#authOk");if(msg){e.textContent=msg;e.classList.remove("hidden")}else e.classList.add("hidden")}
+function setAuthMode(mode){
+  authError("");authOk("");
+  $("#tabLogin").classList.toggle("active",mode==="login");
+  $("#tabSignup").classList.toggle("active",mode==="signup");
+  $("#loginForm").classList.toggle("hidden",mode!=="login");
+  $("#signupForm").classList.toggle("hidden",mode!=="signup");
+  $("#forgotForm").classList.add("hidden");
+  $("#authTitle").textContent=mode==="login"?"Bem-vindo de volta":"Crie sua conta";
+}
+$("#tabLogin").addEventListener("click",function(){setAuthMode("login")});
+$("#tabSignup").addEventListener("click",function(){setAuthMode("signup")});
+$$(".pass-toggle").forEach(function(b){b.addEventListener("click",function(){var i=document.getElementById(b.dataset.toggle);var show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"Ocultar":"Mostrar";i.focus()})});
+["suFone"].forEach(function(id){document.getElementById(id).addEventListener("input",function(e){e.target.value=maskPhone(e.target.value)})});
+
+function renderPixBox(){
+  var num=pixEmpresaNumero();
+  $("#pixEmpresaNum").textContent=num||"Celular da empresa ainda não cadastrado";
+  $("#pixEmpresaHint").textContent=num
+    ?"Esse número entra sozinho em todas as mensagens da Sofy, por e-mail e SMS. Você não precisa digitar nada aqui."
+    :"Para a chave Pix ir nas mensagens, cadastre o celular da empresa (quem recebe) aqui embaixo:";
+  $("#pixFix").classList.toggle("hidden",!!num);
+  if(!num)$("#empresaFoneInput").value=conta&&conta.telefone?conta.telefone:"";
+  var side=$("#sidePix");
+  if(side)side.textContent=num?"Chave Pix (celular): "+num:"Chave Pix: cadastre o celular da empresa";
+}
+function enterApp(){
+  $("#authView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  $("#sideEmpresa").textContent=conta.empresa;
+  $("#sideResp").textContent=conta.responsavel+" · "+conta.email;
+  renderPixBox();
+  if(!pixEmpresaNumero())toast("Cadastre o celular da empresa: ele é a chave Pix que vai nas mensagens.");
+  $("#painelTitle").textContent="Olá, "+firstName(conta.responsavel)+"!";
+  renderAll();showView("painel");
+  window.scrollTo(0,0);
+}
+function exitApp(){
+  sessao=null;save(K.sessao,null);
+  $("#appView").classList.add("hidden");
+  $("#authView").classList.remove("hidden");
+  setAuthMode("login");window.scrollTo(0,0);
+}
+$("#logoutBtn").addEventListener("click",exitApp);
+$("#logoutBtnMobile").addEventListener("click",exitApp);
+
+$("#signupForm").addEventListener("submit",function(e){
+  e.preventDefault();authError("");authOk("");
+  var empresa=$("#suEmpresa").value.trim(),resp=$("#suResp").value.trim(),fone=$("#suFone").value.trim(),
+      email=$("#suEmail").value.trim().toLowerCase(),pass=$("#suPass").value;
+  if(!empresa||!resp||!fone||!email||!pass)return authError("Preencha nome da empresa, seu nome, celular da empresa, e-mail e senha.");
+  if(!isCelularValido(fone))return authError("Confira o celular da empresa: precisa ser um celular com DDD, tipo (47) 99999-9999. Ele será a chave Pix das mensagens.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return authError("Confira o e-mail: parece que falta alguma coisa.");
+  if(pass.length<6)return authError("A senha precisa ter pelo menos 6 caracteres.");
+  if(!$("#suTerms").checked)return authError("Marque o aceite dos termos para criar a conta.");
+  conta={empresa:empresa,responsavel:resp,telefone:fmtCelular(fone),email:email,senha:pass};
+  save(K.conta,conta);sessao={email:email};save(K.sessao,sessao);
+  toast("Conta criada! Bem-vindo ao Cobrefy, "+firstName(resp)+".");
+  enterApp();
+});
+$("#loginForm").addEventListener("submit",function(e){
+  e.preventDefault();authError("");authOk("");
+  var email=$("#loginEmail").value.trim().toLowerCase(),pass=$("#loginPass").value;
+  if(!email||!pass)return authError("Preencha e-mail e senha para entrar.");
+  if(!conta)return authError("Ainda não há conta neste aparelho. Toque em “Criar conta” ou veja a demonstração.");
+  if(email!==conta.email||pass!==conta.senha)return authError("E-mail ou senha não conferem. Confira e tente de novo.");
+  sessao={email:email};save(K.sessao,sessao);enterApp();
+});
+$("#demoBtn").addEventListener("click",function(){
+  if(!conta){
+    conta={empresa:"Minha Empresa",responsavel:"Você",telefone:"(47) 99999-9999",email:"demo@cobrefy.com.br",senha:"demo123"};
+    save(K.conta,conta);
+  }
+  sessao={email:conta.email};save(K.sessao,sessao);
+  toast("Demonstração aberta. As cobranças de exemplo podem ser editadas ou apagadas.");
+  enterApp();
+});
+var forgotStep=1;
+$("#forgotBtn").addEventListener("click",function(){
+  authError("");authOk("");forgotStep=1;
+  $("#loginForm").classList.add("hidden");$("#signupForm").classList.add("hidden");
+  $("#forgotForm").classList.remove("hidden");
+  $("#newPassField").classList.add("hidden");$("#forgotSubmit").textContent="Continuar";
+  $("#authTitle").textContent="Esqueci minha senha";
+});
+$("#backToLogin").addEventListener("click",function(){setAuthMode("login")});
+$("#forgotForm").addEventListener("submit",function(e){
+  e.preventDefault();authError("");authOk("");
+  var email=$("#forgotEmail").value.trim().toLowerCase();
+  if(forgotStep===1){
+    if(!conta||email!==conta.email)return authError("Não encontramos conta com esse e-mail neste aparelho. Confira o e-mail ou crie uma conta.");
+    forgotStep=2;$("#newPassField").classList.remove("hidden");
+    $("#forgotSubmit").textContent="Salvar nova senha";
+    authOk("Conta encontrada! Agora escolha a nova senha.");
+    $("#newPass").focus();return;
+  }
+  var pass=$("#newPass").value;
+  if(pass.length<6)return authError("A nova senha precisa ter pelo menos 6 caracteres.");
+  conta.senha=pass;save(K.conta,conta);
+  setAuthMode("login");$("#loginEmail").value=email;
+  authOk("Senha trocada! Agora entre com a nova senha.");
+});
+
+/* ---------- navigation ---------- */
+function showView(name){
+  $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+name)});
+  $$("[data-view]").forEach(function(b){b.classList.toggle("active",b.dataset.view===name)});
+  if(name==="nova"&&editingId===null)resetForm();
+  window.scrollTo(0,0);
+}
+$$("[data-view]").forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.view==="nova")editingId=null;
+  showView(b.dataset.view);
+})});
+document.addEventListener("click",function(e){
+  var g=e.target.closest("[data-goto]");
+  if(g){if(g.dataset.goto==="nova")editingId=null;showView(g.dataset.goto)}
+});
+
+/* ---------- charge card ---------- */
+function channelPills(c){
+  var out="";
+  [["email","E-mail"],["sms","SMS"]].forEach(function(p){
+    out+='<span class="meta-pill'+(c.canais[p[0]]?" on":"")+'">'+p[1]+(c.canais[p[0]]?" ligado":" desligado")+"</span>";
+  });
+  var lem=[];
+  if(c.lembretes.antes>0&&regras.antes.length)lem.push(regras.antes.slice().sort(function(a,b){return b-a}).join(" e ")+"d antes");
+  if(c.lembretes.dia&&regras.noDia)lem.push("no dia");
+  if(c.lembretes.depois>0)lem.push("depois: "+FREQ_LABEL[regras.frequencia].toLowerCase());
+  out+='<span class="meta-pill">Régua: '+(lem.length?lem.join(" · "):"nenhuma")+"</span>";
+  if(c.optOutSms)out+='<span class="meta-pill">SMS: cliente saiu (SAIR)</span>';
+  if(c.optOutEmail)out+='<span class="meta-pill">E-mail: descadastrado</span>';
+  if(c.documento)out+='<span class="meta-pill">'+esc(c.documento)+"</span>";
+  var pixNum=pixEmpresaNumero();
+  if(pixNum)out+='<span class="meta-pill on">Pix (celular da empresa): '+esc(pixNum)+"</span>";
+  var sp=statusPagamento(c);
+  if(sp==="aguardando")out+='<span class="meta-pill">Mercado Pago: aguardando pagamento</span>';
+  if(sp==="pago")out+='<span class="meta-pill on">Mercado Pago: pago</span>';
+  return out;
+}
+function chargeCard(c,compact){
+  var s=statusOf(c),open=s!=="paga"&&s!=="cancelada";
+  var h='<article class="charge"><div class="charge-top"><div>';
+  h+='<div class="nome">'+esc(c.nome)+(c.exemplo?' <span class="tag-exemplo">Exemplo</span>':"")+" "+badge(c)+"</div>";
+  h+='<div class="desc">'+esc(c.descricao)+"</div></div>";
+  h+='<div><div class="valor">'+money(c.valor)+'</div><div class="venc">'+vencText(c)+"</div></div></div>";
+  h+='<div class="charge-meta">'+channelPills(c)+"</div>";
+  var sp=statusPagamento(c);
+  if(sp){
+    h+='<div class="pay-box"><div class="pay-top"><span class="pay-title">Link de pagamento Mercado Pago (exemplo simulado)</span>'
+      +(sp==="pago"
+        ?'<span class="badge b-paga"><i></i>Pago'+(open?" · aguardando baixa manual":"")+"</span>"
+        :'<span class="badge b-hoje"><i></i>Aguardando pagamento</span>')
+      +'</div><div class="pay-url">'+esc(c.mpMetodos||metodosMPTexto())+" · "+esc(c.mpLink)+"</div></div>";
+  }
+  h+='<div class="charge-actions">';
+  if(open){
+    if(c.canais.email&&c.email)h+='<a class="send-btn send-mail" href="'+mailLink(c)+'">E-mail</a>';
+    if(c.canais.sms&&c.telefone)h+='<a class="send-btn send-sms" href="'+smsLink(c)+'">SMS</a>';
+    if(integracaoMP.conectado)
+      h+='<button type="button" class="send-btn send-pay" data-act="gerar-link" data-id="'+c.id+'">'+(c.mpLink?"Gerar novo link":"Gerar link de pagamento")+"</button>";
+    else
+      h+='<button type="button" class="send-btn send-pay" data-act="conectar-mp" data-id="'+c.id+'">Receber pelo Mercado Pago</button>';
+    if(c.mpLink)h+='<button type="button" class="btn btn-ghost btn-sm" data-act="copiar-link" data-id="'+c.id+'">Copiar link</button>';
+    if(sp==="aguardando")h+='<button type="button" class="btn btn-ghost btn-sm" data-act="simular-pagamento" data-id="'+c.id+'">Simular pagamento aprovado</button>';
+  }
+  if(!compact){
+    h+='<span class="spacer"></span>';
+    if(open)h+='<button class="btn btn-primary btn-auto btn-sm" data-act="pagar" data-id="'+c.id+'">Marcar paga</button>';
+    if(s==="paga")h+='<button class="btn btn-ghost btn-sm" data-act="reabrir" data-id="'+c.id+'">Reabrir</button>';
+    h+='<button class="btn btn-ghost btn-sm" data-act="editar" data-id="'+c.id+'">Editar</button>';
+    if(open)h+='<button class="btn btn-ghost btn-sm" data-act="cancelar" data-id="'+c.id+'">Cancelar</button>';
+    h+='<button class="btn btn-danger btn-sm" data-act="apagar" data-id="'+c.id+'">Apagar</button>';
+  }
+  h+="</div></article>";
+  return h;
+}
+
+/* ---------- render ---------- */
+function renderDashboard(){
+  var open=cobrancas.filter(function(c){var s=statusOf(c);return s==="pendente"||s==="hoje"||s==="vencida"});
+  var hoje=cobrancas.filter(function(c){return statusOf(c)==="hoje"});
+  var venc=cobrancas.filter(function(c){return statusOf(c)==="vencida"});
+  var now=new Date(),mes=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  var pagas=cobrancas.filter(function(c){return c.status==="paga"&&(c.pagaEm||"").slice(0,7)===mes});
+  var sum=function(l){return l.reduce(function(a,c){return a+Number(c.valor||0)},0)};
+  $("#stTotal").textContent=money(sum(open));
+  $("#stTotalHint").textContent=plural(open.length,"cobrança em aberto","cobranças em aberto");
+  $("#stHoje").textContent=money(sum(hoje));
+  $("#stHojeHint").textContent=hoje.length?plural(hoje.length,"cliente vencendo hoje","clientes vencendo hoje"):"Nada vence hoje";
+  $("#stVencidas").textContent=money(sum(venc));
+  $("#stVencidasHint").textContent=venc.length?plural(venc.length,"cobrança atrasada","cobranças atrasadas"):"Nenhum atraso. Muito bem!";
+  $("#stPagas").textContent=money(sum(pagas));
+  $("#stPagasHint").textContent=pagas.length?plural(pagas.length,"cobrança paga","cobranças pagas"):"Nenhuma paga ainda neste mês";
+  var upcoming=open.slice().sort(function(a,b){return a.vencimento<b.vencimento?-1:1}).slice(0,5);
+  $("#upcomingList").innerHTML=upcoming.length?upcoming.map(function(c){return chargeCard(c,true)}).join("")
+    :'<div class="card empty"><div class="big">Nenhuma cobrança em aberto</div>Cadastre uma nova cobrança e ela aparece aqui.</div>';
+}
+function renderCharges(){
+  var list=cobrancas.filter(function(c){
+    var s=statusOf(c);
+    if(currentFilter!=="todas"&&s!==currentFilter)return false;
+    if(searchTerm){
+      var hay=(c.nome+" "+c.descricao+" "+(c.documento||"")+" "+c.email).toLowerCase();
+      if(hay.indexOf(searchTerm)===-1)return false;
+    }
+    return true;
+  }).sort(function(a,b){return a.vencimento<b.vencimento?-1:1});
+  $("#chargeList").innerHTML=list.length?list.map(function(c){return chargeCard(c,false)}).join("")
+    :'<div class="card empty"><div class="big">Nada por aqui</div>Nenhuma cobrança encontrada com esse filtro ou busca.</div>';
+}
+$("#searchInput").addEventListener("input",function(e){searchTerm=e.target.value.trim().toLowerCase();renderCharges()});
+$("#filterChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-filter]");if(!b)return;
+  currentFilter=b.dataset.filter;
+  $$("#filterChips .chip").forEach(function(ch){ch.classList.toggle("active",ch===b)});
+  renderCharges();
+});
+
+function renderAutomations(){
+  renderFilaELog();
+  var empEl=$("#previewEmpresa");if(empEl)empEl.textContent=empresaNome();
+  var sel=$("#previewSelect"),prev=sel.value;
+  var open=cobrancas.filter(function(c){return c.status!=="cancelada"});
+  sel.innerHTML=open.length?open.map(function(c){
+    return '<option value="'+c.id+'">'+esc(c.nome)+" — "+money(c.valor)+" · vence "+fmtDate(c.vencimento)+"</option>";
+  }).join(""):'<option value="">Nenhuma cobrança cadastrada</option>';
+  if(prev&&open.some(function(c){return c.id===prev}))sel.value=prev;
+  var c=open.filter(function(x){return x.id===sel.value})[0]||open[0];
+  var box=$("#automationContent");
+  $("#optOutSms").checked=!!(c&&c.optOutSms);
+  $("#optOutEmail").checked=!!(c&&c.optOutEmail);
+  if(!c){box.innerHTML='<div class="card empty"><div class="big">Cadastre uma cobrança primeiro</div>A prévia das mensagens aparece aqui.</div>';return}
+  var canais=[c.canais.email&&regras.email?"E-mail":null,c.canais.sms&&regras.sms?"SMS":null].filter(Boolean).join(", ")||"nenhum canal ligado";
+  var step=function(off,when,title,text){
+    return '<div class="step'+(off?" off":"")+'"><div class="when">'+when+"</div><h3>"+title+"</h3><p>"+text+"</p></div>";
+  };
+  var antesTxt=regras.antes.length?regras.antes.slice().sort(function(a,b){return b-a}).map(function(n){return plural(n,"dia","dias")}).join(" e ")+" antes":"Desligado";
+  var h='<div class="timeline">';
+  h+=step(!(c.lembretes.antes>0&&regras.antes.length),
+    c.lembretes.antes>0?antesTxt:"Desligado nesta cobrança",
+    "Antes do vencimento",
+    c.lembretes.antes>0&&regras.antes.length?"A Sofy lembra "+firstName(c.nome)+" por "+canais+", sempre das "+regras.inicio+" às "+regras.fim+", para se organizar com calma.":"Ative no cadastro da cobrança e nas regras acima para avisar antes do vencimento.");
+  h+=step(!(regras.noDia&&c.lembretes.dia),"No vencimento","No dia, a Sofy avisa",
+    regras.noDia&&c.lembretes.dia?"Em "+fmtDate(c.vencimento)+", a Sofy avisa por "+canais+" dentro do horário permitido, para o vencimento não passar batido.":"Lembrete do dia desligado nas regras ou nesta cobrança.");
+  h+=step(!(c.lembretes.depois>0),
+    "Frequência "+FREQ_LABEL[regras.frequencia],
+    "Depois que vencer",
+    c.lembretes.depois>0?"Se não pagar, a Sofy volta a falar por "+canais+": "+FREQ_RESUMO[regras.frequencia]+(regras.limiteDias>0?", até "+regras.limiteDias+" dias de atraso":"")+". Para na hora se marcar paga ou cancelada.":"Sem lembrete de atraso nesta cobrança.");
+  h+="</div>";
+  var momento=previewMomento||momentoDe(c);
+  h+='<div class="section-head"><h2>Como a Sofy fala com '+esc(firstName(c.nome))+"</h2></div>";
+  h+='<div class="chips">';
+  [["antes","Antes do vencimento"],["dia","No dia"],["depois","Se atrasar"]].forEach(function(m){
+    h+='<button type="button" class="chip'+(momento===m[0]?" active":"")+'" data-momento="'+m[0]+'">'+m[1]+"</button>";
+  });
+  h+="</div>";
+  h+='<div class="previews">';
+  h+='<div class="preview"><div class="preview-head"><span class="ic" style="background:var(--blue-soft);color:var(--blue)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>E-mail'+(c.canais.email?"":" · desligado")+'</div>'
+    +'<div class="preview-body"><div class="subj">'+esc(msgEmailSubject(c,momento))+"</div>"+esc(msgEmail(c,momento))+"</div>"
+    +'<div class="preview-foot"><a class="send-btn send-mail" href="'+mailLink(c,momento)+'">Testar por e-mail</a></div></div>';
+  h+='<div class="preview"><div class="preview-head"><span class="ic" style="background:var(--amber-soft);color:var(--amber)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>SMS'+(c.canais.sms?"":" · desligado")+'</div>'
+    +'<div class="preview-body"><div class="bubble" style="background:#2a2113;border-color:#4a3a1a;color:#f5e8d0">'+esc(msgSms(c,momento))+'</div></div>'
+    +'<div class="preview-foot"><a class="send-btn send-sms" href="'+smsLink(c,momento)+'">Testar por SMS</a></div></div>';
+  h+="</div>";
+  box.innerHTML=h;
+}
+function addDaysTo(dateStr,n){var d=new Date(dateStr+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)}
+$("#previewSelect").addEventListener("change",function(){previewMomento=null;renderAutomations()});
+/* controles das regras: toda mudança salva e recalcula a fila na hora */
+$$("[data-freq]").forEach(function(b){b.addEventListener("click",function(){
+  regras.frequencia=b.dataset.freq;persistRegras();renderAll();
+  toast("Frequência "+FREQ_LABEL[regras.frequencia]+" ativada: "+FREQ_RESUMO[regras.frequencia]+". Fila recalculada.");
+})});
+$("#regLimite").addEventListener("change",function(){
+  regras.limiteDias=parseInt(this.value,10)||0;persistRegras();renderAll();
+  toast(regras.limiteDias>0?"A régua para depois de "+regras.limiteDias+" dias de atraso.":"Sem limite: a régua segue até pagar ou cancelar.");
+});
+$("#regEmail").addEventListener("change",function(){regras.email=this.checked;persistRegras();renderAll()});
+$("#regSms").addEventListener("change",function(){regras.sms=this.checked;persistRegras();renderAll()});
+$("#regFeriados").addEventListener("change",function(){regras.pularFeriados=this.checked;persistRegras();renderAll()});
+$("#regNoDia").addEventListener("change",function(){regras.noDia=this.checked;persistRegras();renderAll()});
+function salvarHorario(){
+  var ini=$("#regInicio").value,fim=$("#regFim").value;
+  if(!ini||!fim||minutos(ini)<7*60||minutos(fim)>21*60||minutos(ini)>=minutos(fim)){
+    toast("Horário não aceito: envie entre 07:00 e 21:00, com início antes do fim. Padrão seguro: 08:00 às 20:00.");
+    renderRegras();return;
+  }
+  regras.inicio=ini;regras.fim=fim;persistRegras();renderAll();
+  toast("Horário de envio: das "+ini+" às "+fim+", de segunda a sábado. Fila recalculada.");
+}
+$("#regInicio").addEventListener("change",salvarHorario);
+$("#regFim").addEventListener("change",salvarHorario);
+$$("#regDias [data-dia]").forEach(function(b){b.addEventListener("click",function(){
+  var dia=parseInt(b.dataset.dia,10),i=regras.dias.indexOf(dia);
+  if(i===-1)regras.dias.push(dia);
+  else{
+    if(regras.dias.length===1){toast("Deixe pelo menos um dia permitido.");return}
+    regras.dias.splice(i,1);
+  }
+  regras.dias.sort();persistRegras();renderAll();
+})});
+$$("#regAntes [data-antes]").forEach(function(b){b.addEventListener("click",function(){
+  var n=parseInt(b.dataset.antes,10),i=regras.antes.indexOf(n);
+  if(i===-1)regras.antes.push(n);else regras.antes.splice(i,1);
+  persistRegras();renderAll();
+})});
+$("#simulateReadyBtn").addEventListener("click",function(){
+  var prontos=montarFila().itens.filter(function(i){return i.status==="pronto"});
+  if(!prontos.length){
+    toast("Nenhum envio pronto agora: a fila respeita o horário "+regras.inicio+"–"+regras.fim+", segunda a sábado, sem domingo/feriado.");
+    return;
+  }
+  simular(prontos);
+  toast(plural(prontos.length,"envio simulado registrado","envios simulados registrados")+" no histórico. Nada foi enviado de verdade.");
+});
+$("#simulateNextBtn").addEventListener("click",function(){
+  var proximos=montarFila().itens.slice(0,5);
+  if(!proximos.length){toast("A fila está vazia: nada para simular.");return}
+  simular(proximos);
+  toast(plural(proximos.length,"próximo envio simulado","próximos envios simulados")+" para teste. Nada foi enviado de verdade.");
+});
+$("#clearLogBtn").addEventListener("click",function(){
+  if(!enviosLog.length){toast("O histórico já está vazio.");return}
+  confirmModal("Limpar histórico?","Os envios simulados serão apagados e as etapas voltam para a fila.","Limpar histórico",function(){
+    enviosLog=[];persistLog();renderAll();toast("Histórico de simulações limpo.");
+  });
+});
+function salvarOptOut(){
+  var id=$("#previewSelect").value;
+  var c=cobrancas.filter(function(x){return x.id===id})[0];if(!c)return;
+  c.optOutSms=$("#optOutSms").checked;
+  c.optOutEmail=$("#optOutEmail").checked;
+  persistCharges();renderAll();
+  toast("Descadastro atualizado para "+firstName(c.nome)+". A fila já respeita a escolha.");
+}
+$("#optOutSms").addEventListener("change",salvarOptOut);
+$("#optOutEmail").addEventListener("change",salvarOptOut);
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-momento]");if(!b)return;
+  previewMomento=b.dataset.momento;renderAutomations();
+});
+
+function renderReports(){
+  var groups=[
+    ["pendente","Pendentes","var(--blue)"],["hoje","Vencendo hoje","var(--amber)"],
+    ["vencida","Vencidas","var(--red)"],["paga","Pagas","var(--green)"],["cancelada","Canceladas","#8a8a84"]
+  ];
+  var totalVal=cobrancas.reduce(function(a,c){return a+Number(c.valor||0)},0)||1;
+  var sum=function(l){return l.reduce(function(a,c){return a+Number(c.valor||0)},0)};
+  var h='<div class="report-grid"><div class="card"><h2>Por situação</h2><p class="card-sub">Quantidade e valor em cada situação.</p>';
+  groups.forEach(function(g){
+    var l=cobrancas.filter(function(c){return statusOf(c)===g[0]});
+    var pct=Math.round(sum(l)/totalVal*100);
+    h+='<div class="bar-row"><div class="bar-top"><span>'+g[1]+'</span><span>'+plural(l.length,"cobrança","cobranças")+" · "+money(sum(l))+'</span></div><div class="bar"><i style="width:'+pct+"%;background:"+g[2]+'"></i></div></div>';
+  });
+  h+='</div><div class="card"><h2>Por canal</h2><p class="card-sub">Quantas cobranças usam cada canal de lembrete.</p>';
+  [["email","E-mail","var(--blue)"],["sms","SMS","var(--amber)"]].forEach(function(ch){
+    var l=cobrancas.filter(function(c){return c.canais[ch[0]]&&c.status!=="cancelada"});
+    var pct=cobrancas.length?Math.round(l.length/cobrancas.length*100):0;
+    h+='<div class="bar-row"><div class="bar-top"><span>'+ch[1]+'</span><span>'+plural(l.length,"cobrança","cobranças")+" · "+money(sum(l))+'</span></div><div class="bar"><i style="width:'+pct+"%;background:"+ch[2]+'"></i></div></div>';
+  });
+  var viaMp=cobrancas.filter(function(c){return c.status==="paga"&&c.mpLink});
+  h+='<div class="bar-row"><div class="bar-top"><span>Pagas pelo link Mercado Pago</span><span>'+plural(viaMp.length,"cobrança","cobranças")+" · "+money(sum(viaMp))+'</span></div><div class="bar"><i style="width:'+(cobrancas.length?Math.round(viaMp.length/cobrancas.length*100):0)+'%;background:#009ee3"></i></div></div>';
+  var recebido=sum(cobrancas.filter(function(c){return c.status==="paga"}));
+  var aberto=sum(cobrancas.filter(function(c){var s=statusOf(c);return s==="pendente"||s==="hoje"||s==="vencida"}));
+  h+='<div style="border-top:1px solid var(--line);padding-top:18px;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+    +'<div><div style="color:var(--muted);font-weight:700;font-size:.86rem">Já recebido</div><div class="big-total" style="color:var(--green)">'+money(recebido)+'</div></div>'
+    +'<div><div style="color:var(--muted);font-weight:700;font-size:.86rem">Ainda a receber</div><div class="big-total">'+money(aberto)+"</div></div></div>";
+  h+="</div></div>";
+  $("#reportContent").innerHTML=h;
+}
+function renderIntegracoes(){
+  var mp=integracaoMP;
+  var badgeEl=$("#mpStatusBadge");
+  badgeEl.className="badge "+(mp.conectado?"b-paga":"b-cancelada");
+  badgeEl.innerHTML="<i></i>"+(mp.conectado?"Conectado (simulado)":"Desconectado");
+  $("#mpConnectBtn").classList.toggle("hidden",mp.conectado);
+  $("#mpDisconnectBtn").classList.toggle("hidden",!mp.conectado);
+  $("#mpContaInfo").innerHTML=mp.conectado
+    ?"Conta conectada (simulada): <b style=\"color:var(--text)\">"+esc(empresaNome())+"</b>"
+      +(mp.conectadoEm?" · conectada em "+fmtDate(mp.conectadoEm):"")
+      +". O dinheiro das cobranças cai direto nessa conta do Mercado Pago. Em produção, a autorização é pelo login oficial do Mercado Pago (OAuth) e os tokens ficam só no servidor."
+    :"Nenhuma conta conectada ainda. Ao conectar, na versão real abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.";
+  $("#mpPix").checked=!!mp.pix;
+  $("#mpBoleto").checked=!!mp.boleto;
+  $("#mpCartao").checked=!!mp.cartao;
+  $("#mpParcelas").value=String(mp.parcelas);
+  $("#mpParcelas").disabled=!mp.cartao;
+  $("#mpBaixa").checked=!!mp.baixaAutomatica;
+  $("#mpMetodosResumo").textContent=metodosMPTexto().charAt(0).toUpperCase()+metodosMPTexto().slice(1);
+  $("#mpPreviewTexto").textContent="A Sofy manda esse link junto da chave Pix celular da "+empresaNome()+"."
+    +(mp.baixaAutomatica?" Pagou, baixou: a cobrança marca Paga sozinha e os lembretes param.":" Pagamento aprovado aparece aqui para você dar a baixa.");
+  var banner=$("#mpBanner");
+  if(banner){
+    banner.innerHTML=mp.conectado
+      ?"<div><b>Mercado Pago conectado (simulado)</b> · "+esc(metodosMPTexto())+". Gere o link em cada cobrança e o cliente paga direto na conta da "+esc(empresaNome())+".</div>"
+        +'<button type="button" class="btn btn-ghost btn-sm" data-goto="integracoes">Ver integração</button>'
+      :"<div><b>Receba direto pelo Mercado Pago:</b> conecte a conta da sua empresa e o cliente paga por Pix, boleto ou cartão pelo link que a Sofy manda junto da chave Pix.</div>"
+        +'<button type="button" class="btn btn-mp btn-sm" data-goto="integracoes">Conectar Mercado Pago</button>';
+  }
+  var hint=$("#mpFormHint");
+  if(hint){
+    hint.innerHTML=mp.conectado
+      ?"<b style=\"color:#7ccfff\">Mercado Pago conectado (simulado):</b> depois de salvar, toque em <b style=\"color:var(--text)\">Gerar link de pagamento</b> na cobrança. O cliente paga por "+esc(metodosMPTexto())+" e o link entra sozinho na mensagem da Sofy, junto da chave Pix celular."
+      :"Com o <b style=\"color:#7ccfff\">Mercado Pago conectado</b> em Integrações, depois de salvar é só tocar em <b style=\"color:var(--text)\">Gerar link de pagamento</b> na cobrança: o cliente paga direto por Pix, boleto ou cartão, e o link entra sozinho na mensagem da Sofy.";
+  }
+}
+function renderAll(){renderIntegracoes();renderDashboard();renderCharges();renderAutomations();renderReports()}
+
+/* ---------- charge form ---------- */
+/* vencimento: calendário próprio do Cobrefy, imitando o seletor do
+   Chrome/Estoque Certo — porque o seletor nativo dentro do app não tem
+   lápis. Tocar no campo abre o calendário; o lápis ✏️ no canto superior
+   direito troca para digitar a data manualmente (dd/mm/aaaa).
+   O valor continua salvo em ISO (aaaa-mm-dd) no campo escondido. */
+function setVencimento(isoStr){
+  $("#cVenc").value=isoStr||"";
+  $("#cVencText").textContent=isoStr?fmtDate(isoStr):"Selecionar data";
+  $("#cVencBtn").classList.toggle("is-empty",!isoStr);
+}
+
+var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var MESES_CURTOS=["jan.","fev.","mar.","abr.","maio","jun.","jul.","ago.","set.","out.","nov.","dez."];
+var ICON_LAPIS='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+var ICON_CAL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+var pickerSelected=null,pickerViewY=0,pickerViewM=0,pickerMode="calendario";
+
+function parseISO(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return null;
+  var y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return{y:y,m:mo-1,d:d};
+}
+function isoFromParts(y,m,d){
+  var p=function(n){return String(n).padStart(2,"0")};
+  return y+"-"+p(m+1)+"-"+p(d);
+}
+function dataPorExtenso(isoStr){
+  var p=parseISO(isoStr);if(!p)return"—";
+  return p.d+" de "+MESES_CURTOS[p.m]+" de "+p.y;
+}
+function pickerError(msg){
+  var e=$("#pickerError");
+  if(msg){e.textContent=msg;e.classList.remove("hidden");$("#pickerManualInput").classList.add("invalid")}
+  else{e.classList.add("hidden");$("#pickerManualInput").classList.remove("invalid")}
+}
+function renderPicker(){
+  $("#pickerBig").textContent=dataPorExtenso(pickerSelected);
+  var mes=MESES[pickerViewM];
+  $("#pickerMonthLabel").textContent=mes.charAt(0).toUpperCase()+mes.slice(1)+" de "+pickerViewY;
+  $("#pickerMonthSel").value=String(pickerViewM);
+  $("#pickerYearInput").value=pickerViewY;
+  var primeiro=new Date(pickerViewY,pickerViewM,1).getDay();
+  var total=new Date(pickerViewY,pickerViewM+1,0).getDate();
+  var hoje=todayISO(),h="";
+  for(var i=0;i<primeiro;i++)h+="<span></span>";
+  for(var d=1;d<=total;d++){
+    var isoStr=isoFromParts(pickerViewY,pickerViewM,d);
+    var cls="picker-day"+(isoStr===pickerSelected?" selected":"")+(isoStr===hoje?" today":"");
+    h+='<button type="button" class="'+cls+'" data-dia="'+isoStr+'" aria-label="'+d+" de "+MESES[pickerViewM]+" de "+pickerViewY+'"'+(isoStr===pickerSelected?' aria-pressed="true"':"")+">"+d+"</button>";
+  }
+  $("#pickerGrid").innerHTML=h;
+}
+function setPickerMode(mode){
+  pickerMode=mode;pickerError("");
+  var manual=mode==="manual";
+  $("#pickerCalendar").classList.toggle("hidden",manual);
+  $("#pickerManual").classList.toggle("hidden",!manual);
+  $("#pickerLabel").textContent=manual?"Inserir data":"Selecionar data";
+  var btn=$("#pickerModeBtn");
+  btn.innerHTML=manual?ICON_CAL:ICON_LAPIS;
+  btn.setAttribute("aria-label",manual?"Voltar para o calendário":"Digitar a data manualmente");
+  btn.title=manual?"Voltar para o calendário":"Digitar a data manualmente";
+  if(manual){
+    $("#pickerManualInput").value=fmtDate(pickerSelected);
+    setTimeout(function(){var i=$("#pickerManualInput");i.focus();i.select()},60);
+  }else{
+    renderPicker();
+  }
+}
+function openPicker(){
+  var atual=parseISO($("#cVenc").value);
+  pickerSelected=atual?$("#cVenc").value:todayISO();
+  var p=parseISO(pickerSelected);
+  pickerViewY=p.y;pickerViewM=p.m;
+  $("#pickerJump").classList.add("hidden");
+  $("#pickerMonthBtn").setAttribute("aria-expanded","false");
+  setPickerMode("calendario");
+  $("#pickerBack").classList.add("open");
+  setTimeout(function(){$("#pickerDialog").focus()},60);
+}
+function closePicker(){
+  $("#pickerBack").classList.remove("open");
+  $("#cVencBtn").focus();
+}
+function parseManual(){
+  var v=$("#pickerManualInput").value.trim();
+  var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+  if(!m)return null;
+  var d=+m[1],mo=+m[2],y=+m[3];
+  if(y<1900||y>2100)return null;
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return isoFromParts(y,mo-1,d);
+}
+(function initPicker(){
+  var sel=$("#pickerMonthSel");
+  sel.innerHTML=MESES.map(function(nome,i){
+    return '<option value="'+i+'">'+nome.charAt(0).toUpperCase()+nome.slice(1)+"</option>";
+  }).join("");
+  $("#cVencBtn").addEventListener("click",openPicker);
+  $("#pickerCancel").addEventListener("click",closePicker);
+  $("#pickerBack").addEventListener("click",function(e){if(e.target===this)closePicker()});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&$("#pickerBack").classList.contains("open"))closePicker();
+  });
+  $("#pickerOk").addEventListener("click",function(){
+    if(pickerMode==="manual"){
+      var isoStr=parseManual();
+      if(!isoStr){
+        pickerError("Essa data não existe. Confira e digite assim: 05/01/2027.");
+        $("#pickerManualInput").focus();
+        return;
+      }
+      pickerSelected=isoStr;
+    }
+    setVencimento(pickerSelected);
+    closePicker();
+  });
+  $("#pickerModeBtn").addEventListener("click",function(){
+    if(pickerMode==="calendario"){setPickerMode("manual");return}
+    var isoStr=parseManual();
+    if($("#pickerManualInput").value.trim()&&!isoStr){
+      pickerError("Essa data não existe. Confira e digite assim: 05/01/2027.");
+      $("#pickerManualInput").focus();
+      return;
+    }
+    if(isoStr){
+      pickerSelected=isoStr;
+      var p=parseISO(isoStr);pickerViewY=p.y;pickerViewM=p.m;
+    }
+    setPickerMode("calendario");
+  });
+  $("#pickerPrev").addEventListener("click",function(){
+    pickerViewM--;if(pickerViewM<0){pickerViewM=11;pickerViewY--}renderPicker();
+  });
+  $("#pickerNext").addEventListener("click",function(){
+    pickerViewM++;if(pickerViewM>11){pickerViewM=0;pickerViewY++}renderPicker();
+  });
+  $("#pickerMonthBtn").addEventListener("click",function(){
+    var jump=$("#pickerJump"),abrir=jump.classList.contains("hidden");
+    jump.classList.toggle("hidden",!abrir);
+    this.setAttribute("aria-expanded",String(abrir));
+  });
+  sel.addEventListener("change",function(){pickerViewM=parseInt(sel.value,10);renderPicker()});
+  $("#pickerYearInput").addEventListener("change",function(){
+    var y=parseInt(this.value,10);
+    if(y>=1900&&y<=2100){pickerViewY=y;renderPicker()}else this.value=pickerViewY;
+  });
+  $("#pickerGrid").addEventListener("click",function(e){
+    var b=e.target.closest("[data-dia]");if(!b)return;
+    pickerSelected=b.dataset.dia;renderPicker();
+  });
+  $("#pickerManualInput").addEventListener("input",function(){
+    var dig=onlyDigits(this.value).slice(0,8),out=dig;
+    if(dig.length>4)out=dig.slice(0,2)+"/"+dig.slice(2,4)+"/"+dig.slice(4);
+    else if(dig.length>2)out=dig.slice(0,2)+"/"+dig.slice(2);
+    this.value=out;pickerError("");
+    var isoStr=parseManual();
+    if(isoStr){pickerSelected=isoStr;$("#pickerBig").textContent=dataPorExtenso(isoStr)}
+  });
+  $("#pickerManualInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();$("#pickerOk").click()}
+  });
+})();
+function resetForm(){
+  editingId=null;
+  $("#formTitle").textContent="Nova cobrança";
+  $("#saveChargeBtn").textContent="Salvar cobrança";
+  $("#chargeError").classList.add("hidden");
+  ["cNome","cFone","cEmail","cDoc","cDesc","cValor","cLink"].forEach(function(id){document.getElementById(id).value=""});
+  renderPixBox();
+  setVencimento(addDays(7));
+  $("#chEmail").checked=true;$("#chSms").checked=true;
+  $("#lemAntes").value="3";$("#lemDepois").value="1";$("#lemDia").checked=true;
+}
+$("#cFone").addEventListener("input",function(e){e.target.value=maskPhone(e.target.value)});
+$("#empresaFoneInput").addEventListener("input",function(e){e.target.value=maskPhone(e.target.value)});
+$("#empresaFoneSave").addEventListener("click",function(){
+  var fone=$("#empresaFoneInput").value.trim();
+  if(!isCelularValido(fone)){toast("Confira o celular da empresa: DDD + número, tipo (47) 99999-9999.");$("#empresaFoneInput").focus();return}
+  conta.telefone=fmtCelular(fone);save(K.conta,conta);
+  renderPixBox();renderAll();
+  toast("Pronto! Chave Pix cadastrada: "+conta.telefone+". Ela já vai nas mensagens.");
+});
+$("#cancelFormBtn").addEventListener("click",function(){editingId=null;showView("cobrancas")});
+$("#chargeForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var err=$("#chargeError");err.classList.add("hidden");
+  var nome=$("#cNome").value.trim(),fone=$("#cFone").value.trim(),email=$("#cEmail").value.trim(),
+      desc=$("#cDesc").value.trim(),valor=parseFloat(String($("#cValor").value).replace(",",".")),
+      venc=$("#cVenc").value;
+  var canais={email:$("#chEmail").checked,sms:$("#chSms").checked};
+  function fail(m){err.textContent=m;err.classList.remove("hidden");err.scrollIntoView({behavior:"smooth",block:"center"})}
+  if(!nome)return fail("Coloque o nome do cliente.");
+  if(!desc)return fail("Coloque uma descrição, por exemplo: “Compra no fiado”.");
+  if(!valor||valor<=0)return fail("Coloque o valor da dívida, maior que zero.");
+  if(!venc||!/^\d{4}-\d{2}-\d{2}$/.test(venc)){
+    fail("Escolha a data de vencimento no calendário.");$("#cVencBtn").focus();
+    return;
+  }
+  if(!canais.email&&!canais.sms)return fail("Ligue pelo menos um canal: e-mail ou SMS.");
+  if(canais.sms&&onlyDigits(fone).length<10)return fail("Para SMS, coloque o celular do cliente com DDD.");
+  if(canais.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Para cobrar por e-mail, coloque um e-mail válido do cliente.");
+  if(!pixEmpresaNumero()){renderPixBox();fail("Cadastre o celular da empresa na caixa verde acima: ele é a chave Pix que vai na mensagem.");$("#empresaFoneInput").focus();return}
+  var linkPag=$("#cLink").value.trim();
+  if(linkPag&&!/^https?:\/\//i.test(linkPag))return fail("O link de pagamento precisa começar com https:// — ou deixe o campo vazio, o Pix já vai na mensagem.");
+  var data={
+    nome:nome,telefone:fone,email:email,documento:$("#cDoc").value.trim(),descricao:desc,
+    valor:Math.round(valor*100)/100,vencimento:venc,pix:"",linkPagamento:linkPag,canais:canais,
+    lembretes:{antes:parseInt($("#lemAntes").value,10),dia:$("#lemDia").checked,depois:parseInt($("#lemDepois").value,10)}
+  };
+  if(editingId){
+    var c=cobrancas.filter(function(x){return x.id===editingId})[0];
+    Object.assign(c,data);delete c.exemplo;
+    toast("Cobrança de "+firstName(nome)+" atualizada.");
+  }else{
+    data.id="c"+Date.now();data.status="pendente";data.pagaEm=null;data.criadoEm=todayISO();
+    cobrancas.unshift(data);
+    toast("Cobrança criada! Lembretes preparados para "+firstName(nome)+".");
+  }
+  persistCharges();editingId=null;renderAll();showView("cobrancas");
+});
+
+/* ---------- actions + modal ---------- */
+var modalCb=null;
+function confirmModal(title,text,btnLabel,cb){
+  $("#modalTitle").textContent=title;$("#modalText").textContent=text;
+  $("#modalConfirm").textContent=btnLabel;$("#modalConfirm").className="btn btn-danger";modalCb=cb;
+  $("#modalBack").classList.add("open");
+}
+$("#modalCancel").addEventListener("click",function(){$("#modalBack").classList.remove("open");modalCb=null});
+$("#modalBack").addEventListener("click",function(e){if(e.target===this){this.classList.remove("open");modalCb=null}});
+$("#modalConfirm").addEventListener("click",function(){
+  $("#modalBack").classList.remove("open");
+  if(modalCb)modalCb();modalCb=null;
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var c=cobrancas.filter(function(x){return x.id===b.dataset.id})[0];if(!c)return;
+  var act=b.dataset.act;
+  if(act==="conectar-mp"){
+    showView("integracoes");
+    toast("Conecte a conta Mercado Pago da "+empresaNome()+" para gerar links de Pix, boleto e cartão.");
+  }
+  else if(act==="gerar-link"){
+    if(!integracaoMP.conectado){showView("integracoes");toast("Primeiro conecte o Mercado Pago em Integrações.");return}
+    if(!metodosMP().length){showView("integracoes");toast("Ligue pelo menos uma forma de pagamento: Pix, boleto ou cartão.");return}
+    var codigo=Math.random().toString(36).slice(2,10).toUpperCase();
+    c.mpLink="https://pagamento.cobrefy.exemplo/p/"+codigo;
+    c.mpStatus="aguardando";c.mpGeradoEm=todayISO();c.mpMetodos=metodosMPTexto();
+    persistCharges();renderAll();
+    toast("Link de pagamento criado (exemplo simulado): "+metodosMPTexto()+". Ele já entra na mensagem da Sofy, junto da chave Pix celular.");
+  }
+  else if(act==="copiar-link"){
+    var done=function(){toast("Link de pagamento copiado. É um link de exemplo da simulação.")};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(c.mpLink).then(done,function(){toast("Link de exemplo: "+c.mpLink)});
+    }else toast("Link de exemplo: "+c.mpLink);
+  }
+  else if(act==="simular-pagamento"){
+    c.mpStatus="pago";c.mpPagoEm=todayISO();
+    if(integracaoMP.baixaAutomatica){
+      c.status="paga";c.pagaEm=todayISO();
+      persistCharges();renderAll();
+      toast("Pagamento aprovado no Mercado Pago (simulado): cobrança de "+firstName(c.nome)+" baixada automaticamente e lembretes parados.");
+    }else{
+      persistCharges();renderAll();
+      toast("Pagamento aprovado no Mercado Pago (simulado). Baixa automática desligada: marque a cobrança como paga para baixar.");
+    }
+  }
+  else if(act==="pagar"){c.status="paga";c.pagaEm=todayISO();persistCharges();renderAll();toast("Cobrança de "+firstName(c.nome)+" marcada como paga. Parabéns!")}
+  else if(act==="reabrir"){c.status="pendente";c.pagaEm=null;if(c.mpLink)c.mpStatus="aguardando";persistCharges();renderAll();toast("Cobrança reaberta.")}
+  else if(act==="cancelar"){
+    confirmModal("Cancelar cobrança?","A cobrança de "+c.nome+" ("+money(c.valor)+") será cancelada e os lembretes param.","Cancelar cobrança",function(){
+      c.status="cancelada";persistCharges();renderAll();toast("Cobrança cancelada.");
+    });
+  }
+  else if(act==="apagar"){
+    confirmModal("Apagar cobrança?","A cobrança de "+c.nome+" ("+money(c.valor)+") será apagada de vez.","Apagar",function(){
+      cobrancas=cobrancas.filter(function(x){return x.id!==c.id});
+      persistCharges();renderAll();toast("Cobrança apagada.");
+    });
+  }
+  else if(act==="editar"){
+    editingId=c.id;
+    $("#formTitle").textContent="Editar cobrança";
+    $("#saveChargeBtn").textContent="Salvar alterações";
+    $("#chargeError").classList.add("hidden");
+    $("#cNome").value=c.nome;$("#cFone").value=c.telefone||"";$("#cEmail").value=c.email;
+    $("#cDoc").value=c.documento||"";$("#cDesc").value=c.descricao;$("#cValor").value=c.valor;
+    setVencimento(c.vencimento);$("#cLink").value=c.linkPagamento||"";renderPixBox();renderIntegracoes();
+    $("#chEmail").checked=!!c.canais.email;$("#chSms").checked=!!c.canais.sms;
+    $("#lemAntes").value=c.lembretes.antes>0?"3":"0";$("#lemDepois").value=c.lembretes.depois>0?"1":"0";$("#lemDia").checked=!!c.lembretes.dia;
+    showView("nova");
+  }
+});
+
+/* ---------- controles de Integrações ---------- */
+$("#mpConnectBtn").addEventListener("click",function(){
+  confirmModal("Conectar Mercado Pago?",
+    "Na versão real, abre o login oficial do Mercado Pago para a "+empresaNome()+" autorizar a própria conta (OAuth) — o Cobrefy nunca pede senha de banco. Aqui a conexão é simulada para testar o fluxo, sem mover dinheiro.",
+    "Conectar (simulado)",function(){
+      integracaoMP.conectado=true;integracaoMP.conectadoEm=todayISO();
+      persistMP();renderAll();
+      toast("Mercado Pago conectado (simulado) para a "+empresaNome()+". Agora gere o link em uma cobrança.");
+    });
+  $("#modalConfirm").className="btn btn-mp";
+});
+$("#mpDisconnectBtn").addEventListener("click",function(){
+  confirmModal("Desconectar Mercado Pago?",
+    "Novos links param de ser gerados até conectar de novo. Links de exemplo já gerados continuam visíveis nas cobranças desta simulação.",
+    "Desconectar",function(){
+      integracaoMP.conectado=false;integracaoMP.conectadoEm=null;
+      persistMP();renderAll();
+      toast("Mercado Pago desconectado.");
+    });
+});
+[["mpPix","pix","Pix"],["mpBoleto","boleto","Boleto"],["mpCartao","cartao","Cartão de crédito"]].forEach(function(cfg){
+  document.getElementById(cfg[0]).addEventListener("change",function(){
+    integracaoMP[cfg[1]]=this.checked;persistMP();renderAll();
+    toast(cfg[2]+(this.checked?" ligado":" desligado")+" no link de pagamento. Agora o cliente pode pagar por: "+metodosMPTexto()+".");
+  });
+});
+$("#mpParcelas").addEventListener("change",function(){
+  integracaoMP.parcelas=parseInt(this.value,10)||1;persistMP();renderAll();
+  toast(integracaoMP.parcelas>1?"Cartão em até "+integracaoMP.parcelas+"x nos próximos links.":"Cartão somente à vista (1x) nos próximos links.");
+});
+$("#mpBaixa").addEventListener("change",function(){
+  integracaoMP.baixaAutomatica=this.checked;persistMP();renderAll();
+  toast(this.checked?"Baixa automática ligada: aprovou no Mercado Pago, a cobrança baixa e os lembretes param.":"Baixa automática desligada: você confirma a baixa manualmente.");
+});
+
+/* ---------- start ---------- */
+resetForm();
+if(conta&&sessao&&sessao.email===conta.email)enterApp();
+else setAuthMode("login");
 })();
 </script>
-
 </body>
 </html>
-
