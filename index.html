@@ -973,9 +973,11 @@ function persistCharges(){save(K.cobrancas,cobrancas);syncCobrancasNuvem()}
 function uuidValido(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||"")}
 function syncCobrancasNuvem(){
   if(!supa||!usuarioId)return;
+  supa.from("empresas").upsert({id:usuarioId,nome:conta?conta.empresa:"Minha Empresa",responsavel:conta?conta.responsavel:"",celular_pix:conta?conta.telefone:"",email:conta?conta.email:""}).then(function(){
   cobrancas.filter(function(c){return !c.exemplo}).forEach(function(c){
     if(!uuidValido(c.id))c.id=(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(ch){var r=Math.random()*16|0;return (ch==="x"?r:(r&3|8)).toString(16)}));
-    supa.from("cobrancas").upsert({id:c.id,empresa_id:usuarioId,cliente_nome:c.nome,cliente_celular:c.telefone,cliente_email:c.email,descricao:c.descricao,valor_centavos:Math.round(c.valor*100),vencimento:c.vencimento,status:c.status,canais:c.canais,link_pagamento:c.mpLink||c.linkPagamento||null,pago_em:c.pagaEm?new Date(c.pagaEm+"T12:00:00").toISOString():null}).then(function(){});
+    supa.from("cobrancas").upsert({id:c.id,empresa_id:usuarioId,cliente_nome:c.nome,cliente_celular:c.telefone,cliente_email:c.email,descricao:c.descricao,valor_centavos:Math.round(c.valor*100),vencimento:c.vencimento,status:c.status,canais:c.canais,link_pagamento:c.mpLink||c.linkPagamento||null,pago_em:c.pagaEm?new Date(c.pagaEm+"T12:00:00").toISOString():null}).then(function(r){if(r.error)toast("Erro ao salvar na nuvem: "+r.error.message)});
+  });
   });
   save(K.cobrancas,cobrancas);
 }
