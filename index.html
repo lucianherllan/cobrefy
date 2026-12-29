@@ -1345,7 +1345,8 @@ function enterApp(){
   window.scrollTo(0,0);
 }
 function exitApp(){
-  sessao=null;save(K.sessao,null);
+  if(supa)supa.auth.signOut({scope:"local"});
+  usuarioId=null;sessao=null;save(K.sessao,null);
   $("#appView").classList.add("hidden");
   $("#authView").classList.remove("hidden");
   setAuthMode("login");window.scrollTo(0,0);
@@ -1362,18 +1363,39 @@ $("#signupForm").addEventListener("submit",function(e){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return authError("Confira o e-mail: parece que falta alguma coisa.");
   if(pass.length<6)return authError("A senha precisa ter pelo menos 6 caracteres.");
   if(!$("#suTerms").checked)return authError("Marque o aceite dos termos para criar a conta.");
-  conta={empresa:empresa,responsavel:resp,telefone:fmtCelular(fone),email:email,senha:pass};
-  save(K.conta,conta);sessao={email:email};save(K.sessao,sessao);
-  toast("Conta criada! Bem-vindo ao Cobrefy, "+firstName(resp)+".");
-  enterApp();
+  if(!supa)return authError("Sem conexão com o servidor. Confira a internet e tente de novo.");
+  supa.auth.signUp({email:email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(res){
+    if(res.error)return authError(res.error.message);
+    var user=res.data.user;
+    conta={empresa:empresa,responsavel:resp,telefone:fmtCelular(fone),email:email};
+    save(K.conta,conta);
+    if(user&&res.data.session){
+      usuarioId=user.id;
+      supa.from("empresas").upsert({id:user.id,nome:empresa,responsavel:resp,celular_pix:fmtCelular(fone),email:email}).then(function(){
+        sessao={email:email};save(K.sessao,sessao);
+        toast("Conta criada! Bem-vindo ao Cobrefy, "+firstName(resp)+".");
+        enterApp();
+      });
+    }else{
+      setAuthMode("login");$("#loginEmail").value=email;
+      authOk("Conta criada! Confirme o e-mail que enviamos e depois entre.");
+    }
+  });
 });
 $("#loginForm").addEventListener("submit",function(e){
   e.preventDefault();authError("");authOk("");
   var email=$("#loginEmail").value.trim().toLowerCase(),pass=$("#loginPass").value;
   if(!email||!pass)return authError("Preencha e-mail e senha para entrar.");
-  if(!conta)return authError("Ainda não há conta neste aparelho. Toque em “Criar conta” ou veja a demonstração.");
-  if(email!==conta.email||pass!==conta.senha)return authError("E-mail ou senha não conferem. Confira e tente de novo.");
-  sessao={email:email};save(K.sessao,sessao);enterApp();
+  if(!supa)return authError("Sem conexão com o servidor. Confira a internet e tente de novo.");
+  supa.auth.signInWithPassword({email:email,password:pass}).then(function(res){
+    if(res.error)return authError("E-mail ou senha não conferem. Confira e tente de novo.");
+    usuarioId=res.data.user.id;
+    supa.from("empresas").select("*").eq("id",usuarioId).single().then(function(r){
+      if(r.data)conta={empresa:r.data.nome,responsavel:r.data.responsavel||"",telefone:r.data.celular_pix,email:r.data.email||email};
+      else if(!conta||conta.email!==email)conta={empresa:"Minha Empresa",responsavel:"Você",telefone:"",email:email};
+      save(K.conta,conta);sessao={email:email};save(K.sessao,sessao);enterApp();
+    });
+  });
 });
 $("#demoBtn").addEventListener("click",function(){
   if(!conta){
@@ -1396,18 +1418,12 @@ $("#backToLogin").addEventListener("click",function(){setAuthMode("login")});
 $("#forgotForm").addEventListener("submit",function(e){
   e.preventDefault();authError("");authOk("");
   var email=$("#forgotEmail").value.trim().toLowerCase();
-  if(forgotStep===1){
-    if(!conta||email!==conta.email)return authError("Não encontramos conta com esse e-mail neste aparelho. Confira o e-mail ou crie uma conta.");
-    forgotStep=2;$("#newPassField").classList.remove("hidden");
-    $("#forgotSubmit").textContent="Salvar nova senha";
-    authOk("Conta encontrada! Agora escolha a nova senha.");
-    $("#newPass").focus();return;
-  }
-  var pass=$("#newPass").value;
-  if(pass.length<6)return authError("A nova senha precisa ter pelo menos 6 caracteres.");
-  conta.senha=pass;save(K.conta,conta);
-  setAuthMode("login");$("#loginEmail").value=email;
-  authOk("Senha trocada! Agora entre com a nova senha.");
+  if(!email)return authError("Digite o e-mail da sua conta.");
+  if(!supa)return authError("Sem conexão com o servidor.");
+  supa.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}).then(function(res){
+    if(res.error)return authError(res.error.message);
+    authOk("Enviamos um link para trocar a senha no seu e-mail.");
+  });
 });
 
 /* ---------- navigation ---------- */
@@ -2053,7 +2069,7 @@ $("#mpBaixa").addEventListener("change",function(){
 
 /* ---------- start ---------- */
 resetForm();
-if(conta&&sessao&&sessao.email===conta.email)enterApp();
+if(supa){supa.auth.getSession().then(function(res){var session=res.data.session;if(session&&conta){usuarioId=session.user.id;sessao={email:session.user.email};enterApp();}});}
 else setAuthMode("login");
 })();
 </script>
