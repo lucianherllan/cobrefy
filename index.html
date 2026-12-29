@@ -1511,7 +1511,6 @@ function chargeCard(c,compact){
     else
       h+='<button type="button" class="send-btn send-pay" data-act="conectar-mp" data-id="'+c.id+'">Receber pelo Mercado Pago</button>';
     if(c.mpLink)h+='<button type="button" class="btn btn-ghost btn-sm" data-act="copiar-link" data-id="'+c.id+'">Copiar link</button>';
-    if(sp==="aguardando")h+='<button type="button" class="btn btn-ghost btn-sm" data-act="simular-pagamento" data-id="'+c.id+'">Simular pagamento aprovado</button>';
   }
   if(!compact){
     h+='<span class="spacer"></span>';
@@ -2020,7 +2019,6 @@ document.addEventListener("click",function(e){
       navigator.clipboard.writeText(c.mpLink).then(done,function(){toast("Link de exemplo: "+c.mpLink)});
     }else toast("Link de exemplo: "+c.mpLink);
   }
-  else if(act==="simular-pagamento"){
     c.mpStatus="pago";c.mpPagoEm=todayISO();
     if(integracaoMP.baixaAutomatica){
       c.status="paga";c.pagaEm=todayISO();
