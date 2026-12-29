@@ -6,3 +6,6 @@
   from = "/api/*"
   to = "/.netlify/functions/:splat"
   status = 200
+
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "APP_URL,SUPABASE_URL,MERCADOPAGO_REDIRECT_URI"
