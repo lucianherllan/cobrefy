@@ -771,7 +771,7 @@ input[type="date"]{color-scheme:dark}
           <button type="button" class="btn btn-mp btn-auto" id="mpConnectBtn">Conectar Mercado Pago</button>
           <button type="button" class="btn btn-ghost btn-auto hidden" id="mpDisconnectBtn">Desconectar</button>
         </div>
-        <p class="field-hint" style="margin-top:12px">Nesta etapa a conexão é <b style="color:var(--text)">simulada</b> para você testar o fluxo inteiro: conectar, gerar link, mandar na mensagem e ver a baixa. Nenhum dinheiro se move no protótipo.</p>
+        <p class="field-hint" style="margin-top:12px">Conexão real pelo login oficial do Mercado Pago. O dinheiro cai direto na conta da empresa.</p>
       </div>
 
       <div class="card">
@@ -822,7 +822,7 @@ input[type="date"]{color-scheme:dark}
       </div>
 
       <div class="card">
-        <h2>Para ligar de verdade (produção)</h2>
+        <h2>Como funciona a integração</h2>
         <p class="card-sub">O que a integração real exige — é assim que ela deve ser construída, sem atalho inseguro:</p>
         <ul class="secure-list">
           <li><b>Backend seguro com OAuth do Mercado Pago:</b> o botão “Conectar” leva a empresa ao login oficial do Mercado Pago, onde ela autoriza o Cobrefy. <b>Nunca pedir senha do banco</b> nem senha do Mercado Pago dentro do Cobrefy.</li>
@@ -1725,7 +1725,7 @@ function renderIntegracoes(){
   $("#mpConnectBtn").classList.toggle("hidden",mp.conectado);
   $("#mpDisconnectBtn").classList.toggle("hidden",!mp.conectado);
   $("#mpContaInfo").innerHTML=mp.conectado
-    ?"Conta conectada (simulada): <b style=\"color:var(--text)\">"+esc(empresaNome())+"</b>"
+    ?"Conta conectada: <b style=\"color:var(--text)\">"+esc(empresaNome())+"</b>"
       +(mp.conectadoEm?" · conectada em "+fmtDate(mp.conectadoEm):"")
       +". O dinheiro das cobranças cai direto nessa conta do Mercado Pago. Em produção, a autorização é pelo login oficial do Mercado Pago (OAuth) e os tokens ficam só no servidor."
     :"Nenhuma conta conectada ainda. Ao conectar, abre o login oficial do Mercado Pago para a empresa autorizar — o Cobrefy nunca pede a senha do banco nem a senha do Mercado Pago aqui dentro.";
