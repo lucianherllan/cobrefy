@@ -2009,9 +2009,9 @@ document.addEventListener("click",function(e){
     toast("Gerando link de pagamento no Mercado Pago...");
     setTimeout(function(){
       fetch("/api/mp-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cobranca_id:c.id})})
-        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"falha");return j})})
+        .then(function(r){return r.json().then(function(j){if(!r.ok){window.__mpErro=(j.error||"falha")+(j.detalhe&&j.detalhe.message?": "+j.detalhe.message:"");throw new Error(window.__mpErro)}return j})})
         .then(function(j){c.mpLink=j.link;c.mpStatus="aguardando";c.mpMetodos=metodosMPTexto();persistCharges();renderAll();toast("Link real criado! Ele já entra na mensagem da Sofy.")})
-        .catch(function(){toast("Não consegui gerar o link. Confira se o Mercado Pago está conectado e tente de novo.")});
+        .catch(function(){toast("Não consegui gerar o link: "+(window.__mpErro||"tente de novo"))});
     },600);
   }
   else if(act==="copiar-link"){

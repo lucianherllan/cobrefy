@@ -5,9 +5,9 @@ exports.handler = async (event) => {
   const { cobranca_id } = JSON.parse(event.body || "{}");
   const supa = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
   const { data: cob } = await supa.from("cobrancas").select("*, empresas(nome)").eq("id", cobranca_id).single();
-  if (!cob) return { statusCode: 404, body: "Cobranca nao encontrada" };
+  if (!cob) return { statusCode: 404, body: JSON.stringify({error:"Cobranca nao encontrada na nuvem"}) };
   const { data: integ } = await supa.from("integracoes_mercadopago").select("*").eq("empresa_id", cob.empresa_id).single();
-  if (!integ) return { statusCode: 409, body: "Empresa sem Mercado Pago conectado" };
+  if (!integ) return { statusCode: 409, body: JSON.stringify({error:"Empresa sem Mercado Pago conectado"}) };
   const r = await fetch("https://api.mercadopago.com/checkout/preferences", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${integ.access_token}` },
@@ -20,7 +20,7 @@ exports.handler = async (event) => {
     }),
   });
   const pref = await r.json();
-  if (!r.ok) return { statusCode: 502, body: "Falha ao criar pagamento" };
+  if (!r.ok) return { statusCode: 502, body: JSON.stringify({error:"Falha Mercado Pago",detalhe:pref}) };
   await supa.from("cobrancas").update({ mp_preference_id: pref.id, link_pagamento: pref.init_point }).eq("id", cob.id);
   return { statusCode: 200, body: JSON.stringify({ link: pref.init_point }) };
 };
