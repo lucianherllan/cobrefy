@@ -2014,20 +2014,10 @@ document.addEventListener("click",function(e){
     },600);
   }
   else if(act==="copiar-link"){
-    var done=function(){toast("Link de pagamento copiado. É um link de exemplo da simulação.")};
+    var done=function(){toast("Link de pagamento copiado. ")};
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(c.mpLink).then(done,function(){toast("Link de exemplo: "+c.mpLink)});
-    }else toast("Link de exemplo: "+c.mpLink);
-  }
-    c.mpStatus="pago";c.mpPagoEm=todayISO();
-    if(integracaoMP.baixaAutomatica){
-      c.status="paga";c.pagaEm=todayISO();
-      persistCharges();renderAll();
-      toast("Pagamento aprovado no Mercado Pago (simulado): cobrança de "+firstName(c.nome)+" baixada automaticamente e lembretes parados.");
-    }else{
-      persistCharges();renderAll();
-      toast("Pagamento aprovado no Mercado Pago (simulado). Baixa automática desligada: marque a cobrança como paga para baixar.");
-    }
+      navigator.clipboard.writeText(c.mpLink).then(done,function(){toast("Link: "+c.mpLink)});
+    }else toast("Link: "+c.mpLink);
   }
   else if(act==="pagar"){c.status="paga";c.pagaEm=todayISO();persistCharges();renderAll();toast("Cobrança de "+firstName(c.nome)+" marcada como paga. Parabéns!")}
   else if(act==="reabrir"){c.status="pendente";c.pagaEm=null;if(c.mpLink)c.mpStatus="aguardando";persistCharges();renderAll();toast("Cobrança reaberta.")}
