@@ -907,9 +907,14 @@ input[type="date"]{color-scheme:dark}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 "use strict";
+var SUPABASE_URL="https://azquqamsyuadnxwdhryx.supabase.co";
+var SUPABASE_KEY="sb_publishable_7QhKwycFPr5avC_aQkOkmQ_8P2p0eA0";
+var supa=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+var usuarioId=null;
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 
